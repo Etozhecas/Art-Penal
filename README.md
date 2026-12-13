@@ -1,9 +1,5 @@
 # 🎨 Арт-Пенал / Art-Penal
 
-![Platform](https://shields.io)
-![Languages](https://shields.io)
-![Offline](https://shields.io)
-
 **Умный цифровой органайзер, точная пипетка и трекер проектов для любителей раскрасок по номерам (Hachette, Disney, авторские схемы).**  
 *A smart color picker, marker catalog, and project tracker for color-by-number enthusiasts (Hachette, Disney, custom charts).*
 
