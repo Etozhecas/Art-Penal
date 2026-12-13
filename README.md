@@ -22,11 +22,19 @@
 
 ---
 
-## 🚀 Как пользоваться / How to Use
+### 🍏 iPhone / iPad (как отдельное приложение / Web App)
+1. Откройте ссылку **[etozhecas.github.io/Art-Penal](https://github.io)** в Safari или Chrome.  
+   *Open **[etozhecas.github.io/Art-Penal](https://github.io)** in Safari or Chrome.*
+2. Нажмите кнопку **«Поделиться»** (квадрат со стрелкой вверх `⬆️`) и выберите **«На экран „Домой“» (Add to Home Screen)**.  
+   *Tap the **Share** button (`⬆️`) and select **Add to Home Screen**.*
+3. Запускайте **«Арт-Пенал»** с рабочего стола — приложение откроется на весь экран без лишних панелей браузера.  
+   *Launch **Art-Penal** from your Home Screen for a clean, full-screen app experience.*
 
-1. **Веб-версия / Web App:** откройте ссылку **GitHub Pages** в браузере смартфона или планшета (или скачайте `.apk` для Android из раздела **Releases**).  
-   *Open the live **GitHub Pages** link in your mobile or tablet browser (or install the Android `.apk` from **Releases**).*
-2. **Памятка / Artist Guide:** нажмите **`❓`** в верхней панели приложения, чтобы открыть встроенную инструкцию по освещению, балансу белого и оцифровке выкраски.  
-   *Tap **`❓`** in the top bar for the built-in guide on lighting, white balance, and swatch digitization.*
-3. **Смена языка / Language:** переключить интерфейс между **RU** и **EN** можно в настройках **`⚙️`**.  
-   *Switch the interface between **RU** and **EN** anytime in Settings **`⚙️`**.*
+---
+
+## 💡 Подсказки / Tips
+
+* **Памятка / Artist Guide:** нажмите **`❓`** в верхней панели приложения, чтобы открыть встроенную инструкцию по освещению, балансу белого и оцифровке выкраски.  
+  *Tap **`❓`** in the top bar for the built-in guide on lighting, white balance, and swatch digitization.*
+* **Смена языка / Language:** переключить интерфейс между **RU** и **EN** можно в настройках **`⚙️`**.  
+  *Switch the interface between **RU** and **EN** anytime in Settings **`⚙️`**.*
