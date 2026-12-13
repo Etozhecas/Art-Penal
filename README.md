@@ -14,7 +14,7 @@
 * **🗂️ Каталог маркеров и ручек (432+ цветов):** оцифруйте свою выкраску один раз, добавляйте любые бренды и материалы (GuangNa, Languo, Posca, Arrtx и др.) и отмечайте маркером `⚠️`, что пора докупить.  
   *Digitize your swatch sheets once, organize custom brands and mediums, and flag low-ink markers (`⚠️`) for restocking.*
 * **★ Коды и символы схем (Hachette Disney):** панель быстрого ввода значков (`● ○ ▲ △ ★ ☆ ♥ ♦ A1 Ω`) для привязки к маркерам и проектам.  
-  *Quick symbol bar (`● ○ ▲ △ ★ ☆ ♥ ♦ A1 Ω`) tailored for Hachette / Disney and custom color-by-number keys.*
+  *Quick symbol bar (`● ○ ▲ △ ★ ☆ ♥ ♦ A1 Ω`) tailored for Hachette Disney and custom color-by-number keys.*
 * **📖 Трекер раскрасок:** ведите список своих картин с обложками, отмечайте прогресс в процентах, засекайте время работы таймером и собирайте чек-лист палитры для каждой книги.  
   *Track your coloring books with cover thumbnails, progress bars, built-in session timers, and per-book color checklists.*
 * **🌐 Двуязычный интерфейс (RU / EN) и полная автономность:** работает офлайн, адаптирован под смартфоны и планшеты, поддерживает экспорт и импорт резервной копии в JSON.  
