@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Арт-Пенал</title>
+<style>
+:root{--bg:#121316;--card:#1c1e24;--card2:#252830;--acc:#4f8cff;--grn:#2ecc71;--red:#ff4d4d;--txt:#f1f3f5;--mut:#8e94a0;--brd:#2f333d}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{padding:10px 12px;background:var(--card);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--brd);gap:6px;z-index:20;flex-shrink:0}
+header h1{font-size:16px;margin:0;white-space:nowrap;letter-spacing:.2px}
+.hbtns{display:flex;gap:6px;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn:active{transform:scale(.97);opacity:.9}
+.btn-s{background:var(--card2);color:var(--txt);border:1px solid var(--brd)}
+.btn-d{background:rgba(255,77,77,.15);color:var(--red);padding:5px 8px;font-size:12px}
+.btn-on{background:var(--grn);color:#000}
+.main-layout{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0}
+#stage{position:relative;flex:1;background:#090a0c;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:none}
+#stage.hidden{display:none}
+#wrap{position:relative;transform-origin:center center;will-change:transform}
+canvas{display:block;max-width:100vw;max-height:50vh}
+#video{width:100%;height:100%;object-fit:cover;display:none}
+#empty{text-align:center;padding:20px;color:var(--mut)}
+#empty .big-btns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.top-badges{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
+.bgroup{display:flex;gap:5px;pointer-events:auto;align-items:center}
+.pill{background:rgba(28,30,36,.88);backdrop-filter:blur(6px);color:#fff;border:1px solid var(--brd);height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.pill.active{background:var(--acc);border-color:var(--acc)}
+.pill-x{width:28px;padding:0;justify-content:center;background:rgba(255,77,77,.2);color:var(--red);border-color:rgba(255,77,77,.4)}
+#crosshair{position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:25}
+#crosshair .ring{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #000,inset 0 0 0 1.5px #000}
+#crosshair .dot-c{position:absolute;top:50%;left:50%;width:6px;height:6px;background:#fff;border:1px solid #000;border-radius:50%;transform:translate(-50%,-50%)}
+#crosshair::before,#crosshair::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#crosshair::before{top:50%;left:-6px;right:-6px;height:1.5px;transform:translateY(-50%)}
+#crosshair::after{left:50%;top:-6px;bottom:-6px;width:1.5px;transform:translateX(-50%)}
+#camBar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(28,30,36,.88);backdrop-filter:blur(8px);padding:8px 16px;border-radius:30px;display:none;align-items:center;gap:16px;border:1px solid var(--brd);z-index:15}
+#shutter{width:50px;height:50px;border-radius:50%;background:#fff;border:4px solid var(--acc);cursor:pointer}
+.sheet{background:var(--card);border-top:1px solid var(--brd);display:flex;flex-direction:column;height:48vh;z-index:15}
+.sheet.full{height:100%}
+.tabs{display:flex;border-bottom:1px solid var(--brd);background:var(--bg);flex-shrink:0}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--acc);border-bottom-color:var(--acc);background:var(--card)}
+.tcontent{flex:1;overflow-y:auto;padding:12px;display:none}
+.tcontent.active{display:block}
+.cur-row{display:flex;align-items:center;gap:10px;background:var(--card2);padding:8px 10px;border-radius:12px;margin-bottom:10px}
+#swatch{width:40px;height:40px;border-radius:10px;border:2px solid #555;flex-shrink:0}
+.row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+input,select,textarea{background:var(--card2);border:1px solid var(--brd);color:var(--txt);padding:8px 10px;border-radius:10px;font-size:13px;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.grow{flex:1;min-width:0}
+.sym-bar{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.sym-btn{background:var(--card2);border:1px solid var(--brd);color:var(--txt);min-width:32px;height:32px;border-radius:8px;font-size:15px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.sym-btn:active{background:var(--acc);color:#fff}
+.item{display:flex;align-items:center;justify-content:space-between;background:var(--card2);padding:8px 10px;border-radius:12px;margin-bottom:6px;gap:8px}
+.item.best{border:1px solid var(--grn);background:rgba(46,204,113,.08)}
+.split{width:32px;height:32px;border-radius:50%;border:1.5px solid #666;flex-shrink:0;overflow:hidden;display:flex}
+.split div{flex:1;height:100%}
+.dot{width:28px;height:28px;border-radius:50%;border:1.5px solid #666;flex-shrink:0}
+.code-tag{background:#ffd43b;color:#000;font-weight:800;font-size:13px;padding:2px 7px;border-radius:6px;margin-right:4px;display:inline-block}
+.pct{font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:rgba(46,204,113,.2);color:var(--grn);white-space:nowrap}
+.sub{font-size:11px;color:var(--mut)}
+.pcard{background:var(--card2);border:1px solid var(--brd);border-radius:14px;padding:12px;margin-bottom:10px}
+.pcard.done-proj{opacity:.75;border-color:var(--grn)}
+.phead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.pthumb{width:52px;height:52px;border-radius:10px;background:var(--card);border:1px dashed var(--brd);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0;cursor:pointer}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.pstat{font-size:11px;padding:3px 8px;border-radius:8px;font-weight:700;border:0;cursor:pointer}
+.st-work{background:rgba(79,140,255,.2);color:var(--acc)}
+.st-plan{background:rgba(255,212,59,.15);color:#ffd43b}
+.st-done{background:rgba(46,204,113,.2);color:var(--grn)}
+.pbar-wrap{display:flex;align-items:center;gap:8px;margin:8px 0}
+.pbar{flex:1;height:8px;background:var(--card);border-radius:4px;overflow:hidden}
+.pbar-fill{height:100%;background:var(--grn);transition:width .2s}
+.pstep{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+.pstep:active{background:var(--acc)}
+.pin-row{display:flex;align-items:center;gap:8px;background:var(--card);padding:6px 8px;border-radius:9px;margin-top:5px;font-size:12px;cursor:pointer}
+.pin-row.checked{opacity:.5;text-decoration:line-through}
+.pchk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--acc);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.pin-row.checked .pchk{background:var(--grn);border-color:var(--grn);color:#000}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.mbox{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mhead h3{margin:0;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);padding:5px 10px;border-radius:16px;font-size:12px;margin:3px}
+.gstep{background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.45}
+.gstep b{color:var(--acc);display:block;margin-bottom:3px}
+@media (min-width: 768px) {
+  header{padding:12px 20px}
+  header h1{font-size:18px}
+  .main-layout{flex-direction:row}
+  #stage{flex:1;height:100%}
+  canvas{max-width:58vw;max-height:88vh}
+  .sheet{width:400px;max-width:45vw;height:100%;border-top:0;border-left:1px solid var(--brd);flex-shrink:0}
+  .sheet.full{width:100%;max-width:100%;border-left:0}
+  .tcontent{padding:16px}
+  .tab{padding:12px 6px;font-size:13px}
+  .sym-btn{min-width:36px;height:36px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 Арт-Пенал</h1>
+  <div class="hbtns">
+    <button class="btn btn-s" id="togCam" onclick="toggleStage()">🔼</button>
+    <button class="btn btn-s" onclick="openModal('mGuide')">❓</button>
+    <button class="btn btn-s" onclick="openModal('mSet')">⚙️</button>
+  </div>
+</header>
+<div class="main-layout">
+<div id="stage">
+  <div id="empty">
+    <div>Сфотографируйте схему или выкраску</div>
+    <div class="big-btns">
+      <button class="btn" onclick="startCam()">📷 Камера</button>
+      <label class="btn btn-s">🖼️ Из галереи<input type="file" id="fIn2" accept="image/*" hidden></label>
+    </div>
+  </div>
+  <video id="video" autoplay playsinline muted></video>
+  <div id="wrap" style="display:none"><canvas id="cMain"></canvas></div>
+  <div id="crosshair"><div class="ring" id="crossRing"></div><div class="dot-c"></div></div>
+  <div class="top-badges" id="imgBadges" style="display:none">
+    <div class="bgroup">
+      <button class="pill" id="wbBtn" onclick="toggleWbMode()">⚪ Баланс Б.</button>
+      <button class="pill pill-x" id="wbReset" style="display:none" onclick="resetWb()">✕</button>
+    </div>
+    <div class="bgroup">
+      <button class="pill" id="zoomBtn" style="display:none" onclick="resetZoom()">100% 🔍</button>
+      <button class="pill pill-x" title="Закрыть фото" onclick="closePhoto()">✕</button>
+    </div>
+  </div>
+  <div id="camBar">
+    <button class="btn btn-s" id="torchBtn" onclick="toggleTorch()">🔦</button>
+    <button id="shutter" onclick="snap()"></button>
+    <button class="btn btn-d" onclick="stopCam()">✕</button>
+  </div>
+</div>
+<div class="sheet" id="sheet">
+  <div class="tabs">
+    <div class="tab active" onclick="setTab(0)">🎯 Подбор</div>
+    <div class="tab" onclick="setTab(1)">🗂️ Набор (<span id="cnt">0</span>)</div>
+    <div class="tab" onclick="setTab(2)">📖 Проекты (<span id="pcnt">0</span>)</div>
+  </div>
+  <div class="tcontent active" id="t0">
+    <div class="cur-row">
+      <div id="swatch"></div>
+      <div class="grow">
+        <strong id="hexTxt">Наведите прицел</strong>
+        <div class="sub" id="rgbTxt">Двигайте и приближайте фото под крестик</div>
+      </div>
+    </div>
+    <div id="matchesBox" style="display:none;margin-bottom:12px">
+      <div class="sub" style="margin-bottom:6px;font-weight:700">БЛИЖАЙШИЕ В ВАШЕМ НАБОРЕ:</div>
+      <div id="matchesList"></div>
+    </div>
+    <div class="sub" style="margin-bottom:6px;font-weight:700">ДОБАВИТЬ В НАБОР:</div>
+    <div class="row">
+      <select id="selBrand" class="grow"></select>
+      <select id="selMat" class="grow"></select>
+      <button class="btn btn-s" onclick="openModal('mLists')">+</button>
+    </div>
+    <div class="row">
+      <input type="text" id="inCode" style="width:88px" placeholder="Код ★/A1">
+      <input type="text" id="inNum" class="grow" placeholder="№ маркера (напр. 142)">
+      <button class="btn" onclick="addMarker()">+ Сохранить</button>
+    </div>
+    <div class="sym-bar" id="symBar"></div>
+  </div>
+  <div class="tcontent" id="t1">
+    <div class="row">
+      <input type="text" id="qSearch" class="grow" placeholder="🔍 Поиск по №, коду ★/A1, бренду..." oninput="renderPalette()">
+      <button class="btn btn-s" id="lowFilter" onclick="toggleLowFilter()">⚠️</button>
+    </div>
+    <div class="row">
+      <select id="fBrand" class="grow" onchange="renderPalette();findMatches()"></select>
+      <select id="fMat" class="grow" onchange="renderPalette();findMatches()"></select>
+    </div>
+    <div id="palList"></div>
+  </div>
+  <div class="tcontent" id="t2">
+    <div class="row">
+      <input type="text" id="pName" class="grow" placeholder="Новая картина (напр. Стич, Замок)">
+      <button class="btn" onclick="addProj()">+ Добавить</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <select id="pFilter" class="grow" onchange="renderProjects()">
+        <option value="all">Все раскраски</option>
+        <option value="work">🎨 В процессе</option>
+        <option value="plan">📋 В планах</option>
+        <option value="done">✅ Готовые</option>
+      </select>
+    </div>
+    <div id="projList"></div>
+  </div>
+</div>
+</div>
+<div class="modal" id="mGuide">
+  <div class="mbox">
+    <div class="mhead"><h3>❓ Памятка художника</h3><button class="btn btn-s" onclick="closeModal('mGuide')">✕</button></div>
+    <div class="gstep"><b>1. Свет — залог точности</b>Фотографируйте выкраску и схему днем у окна или включайте фонарик <b>🔦</b> в камере. Если свет желтый, нажмите <b>⚪ Баланс Б.</b> и ткните в чистый белый лист рядом с рисунком.</div>
+    <div class="gstep"><b>2. Оцифровка своей выкраски</b>Сфотографируйте лист с выкраской. Двигайте и приближайте фото двумя пальцами под центральный прицел (не задевая черный контур), впишите номер маркера и нажмите <b>+ Сохранить</b>.</div>
+    <div class="gstep"><b>3. Поиск оттенка для раскраски</b>Наведите прицел на участок схемы. В блоке <b>«Ближайшие в вашем наборе»</b> появится Топ-5 маркеров. Смотрите на двойной кружок: если граница между левой и правой половинкой незаметна — оттенок совпал идеально!</div>
+    <div class="gstep"><b>4. Проекты, значки Hachette и копия</b>Нажмите <b>📌</b> у найденного маркера, чтобы закрепить его за картиной с кодом схемы (★, ▲, A1). Не забывайте делать резервную копию базы через <b>⚙️ → 💾 Скачать базу</b>.</div>
+  </div>
+</div>
+<div class="modal" id="mLists">
+  <div class="mbox">
+    <div class="mhead"><h3>Бренды и материалы</h3><button class="btn btn-s" onclick="closeModal('mLists')">✕</button></div>
+    <div class="sub">Бренды:</div>
+    <div class="row" style="margin-top:4px"><input id="newB" class="grow" placeholder="Новый бренд"><button class="btn" onclick="addList('brands','newB')">+</button></div>
+    <div id="bChips" style="margin-bottom:12px"></div>
+    <div class="sub">Материалы:</div>
+    <div class="row" style="margin-top:4px"><input id="newM" class="grow" placeholder="Новый материал"><button class="btn" onclick="addList('mats','newM')">+</button></div>
+    <div id="mChips"></div>
+  </div>
+</div>
+<div class="modal" id="mEdit">
+  <div class="mbox">
+    <div class="mhead"><h3>Редактировать цвет</h3><button class="btn btn-s" onclick="closeModal('mEdit')">✕</button></div>
+    <input type="hidden" id="edId">
+    <div class="row"><input id="edCode" style="width:90px" placeholder="Код ★/A1"><input id="edNum" class="grow" placeholder="№ маркера"></div>
+    <div class="sym-bar" id="edSymBar"></div>
+    <div class="row"><select id="edBrand" class="grow"></select><select id="edMat" class="grow"></select></div>
+    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" id="edLow"> ⚠️ Заканчивается (пора докупить)</label>
+    <div class="row"><button class="btn grow" onclick="saveEdit()">Сохранить</button><button class="btn btn-d" onclick="delMarker()">Удалить</button></div>
+  </div>
+</div>
+<div class="modal" id="mPin">
+  <div class="mbox">
+    <div class="mhead"><h3>📌 Добавить в палитру картины</h3><button class="btn btn-s" onclick="closeModal('mPin')">✕</button></div>
+    <input type="hidden" id="pinMid">
+    <div class="sub" style="margin-bottom:4px">Выберите раскраску:</div>
+    <div class="row"><select id="pinProj" class="grow"></select></div>
+    <div class="sub" style="margin-bottom:4px">Значок со схемы и подсказка:</div>
+    <div class="row"><input id="pinCode" style="width:95px" placeholder="Код ★/A1"><input id="pinZone" class="grow" placeholder="Где красить (Небо, Глаза)"></div>
+    <div class="sym-bar" id="pinSymBar"></div>
+    <button class="btn" style="width:100%" onclick="confirmPin()">Сохранить в раскраску</button>
+  </div>
+</div>
+<div class="modal" id="mProjEdit">
+  <div class="mbox">
+    <div class="mhead"><h3>Настройки раскраски</h3><button class="btn btn-s" onclick="closeModal('mProjEdit')">✕</button></div>
+    <input type="hidden" id="epId">
+    <div class="sub" style="margin-bottom:4px">Название картины / книги:</div>
+    <div class="row"><input id="epName" class="grow" placeholder="Название"></div>
+    <div class="sub" style="margin-bottom:4px">Статус:</div>
+    <div class="row"><select id="epStatus" class="grow"><option value="work">🎨 В процессе</option><option value="plan">📋 В планах</option><option value="done">✅ Готово!</option></select></div>
+    <div class="sub" style="margin-bottom:4px">Заметка:</div>
+    <div class="row"><textarea id="epNote" rows="3" class="grow" placeholder="Подсказки по слоям, контурам..."></textarea></div>
+    <div class="row" style="margin-top:10px"><button class="btn grow" onclick="saveProjEdit()">Сохранить</button><button class="btn btn-d" onclick="delProjModal()">Удалить проект</button></div>
+  </div>
+</div>
+<div class="modal" id="mSet">
+  <div class="mbox">
+    <div class="mhead"><h3>⚙️ Настройки и база</h3><button class="btn btn-s" onclick="closeModal('mSet')">✕</button></div>
+    <p class="sub">Сохраните всю базу цветов, брендов и проектов в файл.</p>
+    <div class="row">
+      <button class="btn grow" onclick="exportDB()">💾 Скачать базу</button>
+      <label class="btn btn-s grow">📂 Загрузить<input type="file" accept=".json" hidden onchange="importDB(event)"></label>
+    </div>
+    <button class="btn btn-s" id="langBtn" style="width:100%;margin-top:8px" onclick="switchLang()">🌐 Язык: RU</button>
+  </div>
+</div>
+<script>
+const SYMS=['●','○','▲','△','▼','▽','■','□','◆','◇','★','☆','✦','✱','♥','♡','♠','♣','♦','✚','✖','⚡\uFE0E','☀','☾','☁','✿','♪','∞','↑','↓','←','→','#','@','&','%','§','Ω','Δ','Φ','Ψ','±','÷','≠','≈','≡','〰','A','B','C','D','E','F','G','H','K','L','M','N','P','R','S','T','V','W','X','Y','Z'];
+let db=JSON.parse(localStorage.getItem('pipetka_db')||'null')||{brands:['GuangNa','Languo','Posca','Arrtx'],mats:['Акриловые маркеры','Гелевые ручки'],markers:[],projects:[]};
+function saveDB(){localStorage.setItem('pipetka_db',JSON.stringify(db));}
+const cMain=document.getElementById('cMain'),ctx=cMain.getContext('2d',{willReadFrequently:true}),video=document.getElementById('video'),wrap=document.getElementById('wrap'),crosshair=document.getElementById('crosshair'),crossRing=document.getElementById('crossRing');
+let origImgData=null,curRGB=null,wbMode=false,onlyLow=false,stream=null,torchOn=false,activeTimer=null,scale=1,tx=0,ty=0,startDist=0,startScale=1,lastPan=null,isPinching=false,matchTimer=null;
+[['symBar','inCode'],['pinSymBar','pinCode'],['edSymBar','edCode']].forEach(([b,t])=>{const el=document.getElementById(b);SYMS.forEach(s=>{const btn=document.createElement('button');btn.type='button';btn.className='sym-btn';btn.textContent=s;btn.onclick=()=>{document.getElementById(t).value=s;};el.appendChild(btn);});});
+function setTab(i){document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('active',idx===i));document.querySelectorAll('.tcontent').forEach((c,idx)=>c.classList.toggle('active',idx===i));}
+function toggleStage(){const st=document.getElementById('stage'),sh=document.getElementById('sheet'),b=document.getElementById('togCam'),hid=st.classList.toggle('hidden');sh.classList.toggle('full',hid);b.textContent=hid?'🔽':'🔼';if(!hid&&wrap.style.display!=='none')setTimeout(sampleCenter,50);}
+function openModal(id){renderLists();document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+async function startCam(){if(document.getElementById('stage').classList.contains('hidden'))toggleStage();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}}});video.srcObject=stream;await video.play();document.getElementById('empty').style.display='none';wrap.style.display='none';document.getElementById('imgBadges').style.display='none';crosshair.style.display='none';video.style.display='block';document.getElementById('camBar').style.display='flex';}catch(e){alert('Нет доступа к камере');}}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}torchOn=false;document.getElementById('torchBtn').classList.remove('btn-on');video.style.display='none';document.getElementById('camBar').style.display='none';if(origImgData){wrap.style.display='block';document.getElementById('imgBadges').style.display='flex';crosshair.style.display='block';sampleCenter();}else document.getElementById('empty').style.display='block';}
+function closePhoto(){origImgData=null;curRGB=null;wbMode=false;document.getElementById('wbBtn').classList.remove('active');document.getElementById('wbReset').style.display='none';wrap.style.display='none';document.getElementById('imgBadges').style.display='none';crosshair.style.display='none';document.getElementById('matchesBox').style.display='none';document.getElementById('swatch').style.background='transparent';document.getElementById('hexTxt').textContent='Наведите прицел';document.getElementById('rgbTxt').textContent='Двигайте и приближайте фото под крестик';document.getElementById('fIn2').value='';document.getElementById('empty').style.display='block';applyLang();}
+async function toggleTorch(){if(!stream)return;const track=stream.getVideoTracks()[0];try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});document.getElementById('torchBtn').classList.toggle('btn-on',torchOn);}catch(e){alert('Фонарик недоступен');}}
+function snap(){loadImageToCanvas(video,video.videoWidth,video.videoHeight);stopCam();}
+document.getElementById('fIn2').onchange=e=>{const f=e.target.files[0];if(!f)return;if(document.getElementById('stage').classList.contains('hidden'))toggleStage();stopCam();const img=new Image();img.onload=()=>{let w=img.width,h=img.height,max=1400;if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}loadImageToCanvas(img,w,h);};img.src=URL.createObjectURL(f);};
+function loadImageToCanvas(src,w,h){cMain.width=w;cMain.height=h;ctx.drawImage(src,0,0,w,h);origImgData=ctx.getImageData(0,0,w,h);document.getElementById('empty').style.display='none';wrap.style.display='block';document.getElementById('imgBadges').style.display='flex';crosshair.style.display='block';document.getElementById('wbReset').style.display='none';resetZoom();}
+function updateTransform(){wrap.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${scale})`;document.getElementById('zoomBtn').style.display=scale>1.05?'inline-flex':'none';sampleCenter();}
+function resetZoom(){scale=1;tx=0;ty=0;updateTransform();}
+const stage=document.getElementById('stage');
+stage.addEventListener('touchstart',e=>{if(wrap.style.display==='none')return;if(e.touches.length===2){isPinching=true;startDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);startScale=scale;lastPan={x:(e.touches[0].clientX+e.touches[1].clientX)/2,y:(e.touches[0].clientY+e.touches[1].clientY)/2};}else if(e.touches.length===1&&!isPinching){if(wbMode){tapWb(e.touches[0]);return;}lastPan={x:e.touches[0].clientX,y:e.touches[0].clientY};}},{passive:false});
+stage.addEventListener('touchmove',e=>{if(wrap.style.display==='none'||wbMode)return;e.preventDefault();if(e.touches.length===2){isPinching=true;const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);scale=Math.min(10,Math.max(1,startScale*(dist/startDist)));const mid={x:(e.touches[0].clientX+e.touches[1].clientX)/2,y:(e.touches[0].clientY+e.touches[1].clientY)/2};if(lastPan){tx+=mid.x-lastPan.x;ty+=mid.y-lastPan.y;}lastPan=mid;updateTransform();}else if(e.touches.length===1&&!isPinching&&lastPan){tx+=e.touches[0].clientX-lastPan.x;ty+=e.touches[0].clientY-lastPan.y;lastPan={x:e.touches[0].clientX,y:e.touches[0].clientY};updateTransform();}},{passive:false});
+stage.addEventListener('touchend',e=>{if(e.touches.length===0){isPinching=false;lastPan=null;findMatches();}else if(e.touches.length===1){lastPan={x:e.touches[0].clientX,y:e.touches[0].clientY};}});
+stage.addEventListener('mousedown',e=>{if(wrap.style.display==='none')return;if(wbMode){tapWb(e);return;}lastPan={x:e.clientX,y:e.clientY};});
+stage.addEventListener('mousemove',e=>{if(lastPan){tx+=e.clientX-lastPan.x;ty+=e.clientY-lastPan.y;lastPan={x:e.clientX,y:e.clientY};updateTransform();}});
+stage.addEventListener('mouseup',()=>{if(lastPan){lastPan=null;findMatches();}});
+function sampleCenter(){if(wrap.style.display==='none')return;const sRect=stage.getBoundingClientRect(),cRect=cMain.getBoundingClientRect(),cx=sRect.left+sRect.width/2,cy=sRect.top+sRect.height/2,x=Math.floor((cx-cRect.left)*(cMain.width/cRect.width)),y=Math.floor((cy-cRect.top)*(cMain.height/cRect.height));if(x<0||y<0||x>=cMain.width||y>=cMain.height)return;const d=ctx.getImageData(Math.max(0,x-1),Math.max(0,y-1),3,3).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);curRGB={r,g,b};const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();crossRing.style.borderColor=hex;document.getElementById('swatch').style.background=hex;document.getElementById('hexTxt').textContent=hex;document.getElementById('rgbTxt').textContent=`RGB: ${r}, ${g}, ${b}`;clearTimeout(matchTimer);matchTimer=setTimeout(findMatches,120);}
+function toggleWbMode(){wbMode=!wbMode;document.getElementById('wbBtn').classList.toggle('active',wbMode);if(wbMode)alert(curLang==='en'?'Tap a clean white spot on the paper':'Коснитесь чистого белого участка бумаги на фото');}
+function tapWb(pt){const rect=cMain.getBoundingClientRect(),x=Math.floor((pt.clientX-rect.left)*(cMain.width/rect.width)),y=Math.floor((pt.clientY-rect.top)*(cMain.height/rect.height));wbMode=false;document.getElementById('wbBtn').classList.remove('active');if(x<0||y<0||x>=cMain.width||y>=cMain.height)return;applyWb(x,y);sampleCenter();}
+function applyWb(x,y){if(!origImgData)return;const d=origImgData.data,w=cMain.width,h=cMain.height;let pts=[];for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const px=Math.min(w-1,Math.max(0,x+dx)),py=Math.min(h-1,Math.max(0,y+dy)),idx=(py*w+px)*4;pts.push({r:d[idx],g:d[idx+1],b:d[idx+2],lum:d[idx]+d[idx+1]+d[idx+2]});}pts.sort((a,b)=>b.lum-a.lum);const top=pts.slice(0,Math.max(1,Math.floor(pts.length/2)));let wr=0,wg=0,wb=0;top.forEach(p=>{wr+=p.r;wg+=p.g;wb+=p.b;});wr/=top.length;wg/=top.length;wb/=top.length;const avg=(wr+wg+wb)/3||1,kr=avg/(wr||1),kg=avg/(wg||1),kb=avg/(wb||1),out=ctx.createImageData(w,h);for(let i=0;i<d.length;i+=4){out.data[i]=Math.min(255,d[i]*kr);out.data[i+1]=Math.min(255,d[i+1]*kg);out.data[i+2]=Math.min(255,d[i+2]*kb);out.data[i+3]=255;}ctx.putImageData(out,0,0);document.getElementById('wbReset').style.display='inline-flex';}
+function resetWb(){if(origImgData)ctx.putImageData(origImgData,0,0);document.getElementById('wbReset').style.display='none';sampleCenter();}
+function rgb2lab(r,g,b){r/=255;g/=255;b/=255;r=r>0.04045?Math.pow((r+0.055)/1.055,2.4):r/12.92;g=g>0.04045?Math.pow((g+0.055)/1.055,2.4):g/12.92;b=b>0.04045?Math.pow((b+0.055)/1.055,2.4):b/12.92;let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=(r*0.2126+g*0.7152+b*0.0722)/1.0,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;x=x>0.008856?Math.cbrt(x):(7.787*x)+16/116;y=y>0.008856?Math.cbrt(y):(7.787*y)+16/116;z=z>0.008856?Math.cbrt(z):(7.787*z)+16/116;return[(116*y)-16,500*(x-y),200*(y-z)];}
+function deltaE00(l1,l2){const[L1,a1,b1]=l1,[L2,a2,b2]=l2,C1=Math.hypot(a1,b1),C2=Math.hypot(a2,b2),Cb=(C1+C2)/2,G=0.5*(1-Math.sqrt(Math.pow(Cb,7)/(Math.pow(Cb,7)+Math.pow(25,7)))),a1p=(1+G)*a1,a2p=(1+G)*a2,C1p=Math.hypot(a1p,b1),C2p=Math.hypot(a2p,b2),h1p=(b1===0&&a1p===0)?0:(Math.atan2(b1,a1p)*180/Math.PI+360)%360,h2p=(b2===0&&a2p===0)?0:(Math.atan2(b2,a2p)*180/Math.PI+360)%360,dLp=L2-L1,dCp=C2p-C1p;let dhp=(C1p*C2p===0)?0:(Math.abs(h2p-h1p)<=180?h2p-h1p:(h2p-h1p>180?h2p-h1p-360:h2p-h1p+360));const dHp=2*Math.sqrt(C1p*C2p)*Math.sin(dhp*Math.PI/360),Lbp=(L1+L2)/2,Cbp=(C1p+C2p)/2,hbp=(C1p*C2p===0)?h1p+h2p:(Math.abs(h1p-h2p)<=180?(h1p+h2p)/2:(h1p+h2p<360?(h1p+h2p+360)/2:(h1p+h2p-360)/2)),T=1-0.17*Math.cos((hbp-30)*Math.PI/180)+0.24*Math.cos(2*hbp*Math.PI/180)+0.32*Math.cos((3*hbp+6)*Math.PI/180)-0.20*Math.cos((4*hbp-63)*Math.PI/180),dTh=30*Math.exp(-Math.pow((hbp-275)/25,2)),RC=2*Math.sqrt(Math.pow(Cbp,7)/(Math.pow(Cbp,7)+Math.pow(25,7))),SL=1+(0.015*Math.pow(Lbp-50,2))/Math.sqrt(20+Math.pow(Lbp-50,2)),SC=1+0.045*Cbp,SH=1+0.015*Cbp*T,RT=-Math.sin(2*dTh*Math.PI/180)*RC;return Math.sqrt(Math.pow(dLp/SL,2)+Math.pow(dCp/SC,2)+Math.pow(dHp/SH,2)+RT*(dCp/SC)*(dHp/SH));}
+function el(t,c,h,fn){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;if(fn)e.onclick=fn;return e;}
+function renderLists(){const fill=(id,arr,first)=>{const s=document.getElementById(id);s.innerHTML='';if(first)s.appendChild(new Option(first,''));arr.forEach(v=>s.appendChild(new Option(v,v)));};fill('selBrand',db.brands,'Без бренда');fill('selMat',db.mats,'Без материала');fill('fBrand',db.brands,'Все бренды');fill('fMat',db.mats,'Все материалы');fill('edBrand',db.brands,'Без бренда');fill('edMat',db.mats,'Без материала');const bc=document.getElementById('bChips'),mc=document.getElementById('mChips');bc.innerHTML='';mc.innerHTML='';db.brands.forEach((b,i)=>{const s=el('span','chip',b+' ');const x=el('b','','✕',()=>delList('brands',i));x.style.cssText='color:var(--red);cursor:pointer';s.appendChild(x);bc.appendChild(s);});db.mats.forEach((m,i)=>{const s=el('span','chip',m+' ');const x=el('b','','✕',()=>delList('mats',i));x.style.cssText='color:var(--red);cursor:pointer';s.appendChild(x);mc.appendChild(s);});applyLang();}
+function addList(key,inId){const v=document.getElementById(inId).value.trim();if(v&&!db[key].includes(v)){db[key].push(v);saveDB();document.getElementById(inId).value='';renderLists();}}
+function delList(key,idx){db[key].splice(idx,1);saveDB();renderLists();}
+function addMarker(){if(!curRGB){alert(curLang==='en'?'Aim the crosshair at a color first':'Сначала наведите прицел на цвет');return;}const num=document.getElementById('inNum').value.trim()||`#${db.markers.length+1}`,code=document.getElementById('inCode').value.trim(),brand=document.getElementById('selBrand').value,mat=document.getElementById('selMat').value,hex=document.getElementById('hexTxt').textContent;db.markers.unshift({id:Date.now(),num,code,brand,mat,hex,...curRGB,low:false});saveDB();document.getElementById('inNum').value='';document.getElementById('inCode').value='';renderPalette();findMatches();}
+function buildRow(m,isMatch,curHex,i){const row=el('div','item'+(isMatch&&i===0?' best':''),'',isMatch?null:()=>openEdit(m.id));if(isMatch){const sp=el('div','split');const d1=el('div'),d2=el('div');d1.style.background=curHex;d2.style.background=m.hex;sp.append(d1,d2);row.appendChild(sp);}else{const dt=el('div','dot');dt.style.background=m.hex;row.appendChild(dt);}const gr=el('div','grow');const top=el('div');if(m.code)top.appendChild(el('span','code-tag',m.code));top.appendChild(el('strong','',m.num));if(m.low)top.append(' ⚠️');gr.append(top,el('div','sub',[m.brand,m.mat].filter(Boolean).join(' · ')||m.hex));row.appendChild(gr);if(isMatch){const sim=Math.max(0,Math.min(100,Math.round(100-m.de*1.5)));row.appendChild(el('span','pct',sim+'%'));}const pin=el('button','btn btn-s','📌',e=>{e.stopPropagation();openPin(m.id,m.code||'');});pin.style.padding='5px 8px';row.appendChild(pin);return row;}
+function findMatches(){const box=document.getElementById('matchesBox'),list=document.getElementById('matchesList');if(!curRGB||!db.markers.length){box.style.display='none';return;}const fb=document.getElementById('fBrand').value,fm=document.getElementById('fMat').value,pool=db.markers.filter(m=>(!fb||m.brand===fb)&&(!fm||m.mat===fm));if(!pool.length){box.style.display='none';return;}const tLab=rgb2lab(curRGB.r,curRGB.g,curRGB.b),curHex=document.getElementById('hexTxt').textContent;const res=pool.map(m=>({...m,de:deltaE00(tLab,rgb2lab(m.r,m.g,m.b))})).sort((a,b)=>a.de-b.de).slice(0,5);box.style.display='block';list.innerHTML='';res.forEach((m,i)=>list.appendChild(buildRow(m,true,curHex,i)));}
+function toggleLowFilter(){onlyLow=!onlyLow;document.getElementById('lowFilter').classList.toggle('btn-on',onlyLow);renderPalette();}
+function renderPalette(){const q=document.getElementById('qSearch').value.toLowerCase(),fb=document.getElementById('fBrand').value,fm=document.getElementById('fMat').value;document.getElementById('cnt').textContent=db.markers.length;const filtered=db.markers.filter(m=>(!fb||m.brand===fb)&&(!fm||m.mat===fm)&&(!onlyLow||m.low)&&(!q||m.num.toLowerCase().includes(q)||(m.code&&m.code.toLowerCase().includes(q))||(m.brand&&m.brand.toLowerCase().includes(q))));const pl=document.getElementById('palList');pl.innerHTML='';if(!filtered.length){const emp=el('div','sub','Список пуст');emp.style.cssText='text-align:center;padding:20px';pl.appendChild(emp);}else filtered.forEach(m=>pl.appendChild(buildRow(m,false)));applyLang();}
+function openEdit(id){const m=db.markers.find(x=>x.id===id);if(!m)return;renderLists();document.getElementById('edId').value=m.id;document.getElementById('edCode').value=m.code||'';document.getElementById('edNum').value=m.num;document.getElementById('edBrand').value=m.brand||'';document.getElementById('edMat').value=m.mat||'';document.getElementById('edLow').checked=!!m.low;openModal('mEdit');}
+function saveEdit(){const id=+document.getElementById('edId').value,m=db.markers.find(x=>x.id===id);if(!m)return;m.code=document.getElementById('edCode').value.trim();m.num=document.getElementById('edNum').value.trim()||m.num;m.brand=document.getElementById('edBrand').value;m.mat=document.getElementById('edMat').value;m.low=document.getElementById('edLow').checked;saveDB();closeModal('mEdit');renderPalette();findMatches();}
+function delMarker(){const id=+document.getElementById('edId').value;db.markers=db.markers.filter(x=>x.id!==id);saveDB();closeModal('mEdit');renderPalette();findMatches();}
+function addProj(){const inp=document.getElementById('pName'),name=inp.value.trim()||`Раскраска #${db.projects.length+1}`;db.projects.unshift({id:Date.now(),name,status:'work',pct:0,sec:0,note:'',thumb:'',open:true,pins:[]});saveDB();inp.value='';renderProjects();}
+function stepProj(id,delta){const p=db.projects.find(x=>x.id===id);if(!p)return;p.pct=Math.max(0,Math.min(100,(p.pct||0)+delta));if(p.pct===100)p.status='done';else if(p.pct>0&&p.status==='plan')p.status='work';saveDB();renderProjects();}
+function cycleStatus(id){const p=db.projects.find(x=>x.id===id);if(!p)return;const order=['work','plan','done'],next=order[(order.indexOf(p.status||'work')+1)%order.length];p.status=next;if(next==='done')p.pct=100;saveDB();renderProjects();}
+function toggleProjOpen(id){const p=db.projects.find(x=>x.id===id);if(p){p.open=p.open===false?true:false;saveDB();renderProjects();}}
+function setProjThumb(id,e){const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=140;c.height=140;const cx=c.getContext('2d'),min=Math.min(img.width,img.height);cx.drawImage(img,(img.width-min)/2,(img.height-min)/2,min,min,0,0,140,140);const p=db.projects.find(x=>x.id===id);if(p){p.thumb=c.toDataURL('image/jpeg',0.75);saveDB();renderProjects();}};img.src=URL.createObjectURL(f);}
+function openProjEdit(id){const p=db.projects.find(x=>x.id===id);if(!p)return;document.getElementById('epId').value=p.id;document.getElementById('epName').value=p.name;document.getElementById('epStatus').value=p.status||'work';document.getElementById('epNote').value=p.note||'';openModal('mProjEdit');}
+function saveProjEdit(){const id=+document.getElementById('epId').value,p=db.projects.find(x=>x.id===id);if(!p)return;p.name=document.getElementById('epName').value.trim()||p.name;p.status=document.getElementById('epStatus').value;p.note=document.getElementById('epNote').value.trim();if(p.status==='done')p.pct=100;saveDB();closeModal('mProjEdit');renderProjects();}
+function delProjModal(){const id=+document.getElementById('epId').value;db.projects=db.projects.filter(x=>x.id!==id);saveDB();closeModal('mProjEdit');renderProjects();}
+function toggleTimer(id){if(activeTimer&&activeTimer.id===id){clearInterval(activeTimer.iv);activeTimer=null;saveDB();renderProjects();return;}if(activeTimer)clearInterval(activeTimer.iv);activeTimer={id,iv:setInterval(()=>{const p=db.projects.find(x=>x.id===id);if(p){p.sec=(p.sec||0)+1;saveDB();const el=document.getElementById('tm_'+id);if(el)el.textContent=fmtSec(p.sec);}},1000)};renderProjects();}
+function fmtSec(s){s=s||0;return`${Math.floor(s/3600)}ч ${Math.floor((s%3600)/60)}м`;}
+function openPin(mid,code){if(!db.projects.length){db.projects.push({id:Date.now(),name:'Моя первая раскраска',status:'work',pct:0,sec:0,note:'',thumb:'',open:true,pins:[]});saveDB();renderProjects();}document.getElementById('pinMid').value=mid;document.getElementById('pinCode').value=code;document.getElementById('pinZone').value='';const s=document.getElementById('pinProj');s.innerHTML='';db.projects.forEach(p=>s.appendChild(new Option(p.name,p.id)));openModal('mPin');}
+function confirmPin(){const mid=+document.getElementById('pinMid').value,pid=+document.getElementById('pinProj').value,code=document.getElementById('pinCode').value.trim(),zone=document.getElementById('pinZone').value.trim(),m=db.markers.find(x=>x.id===mid),p=db.projects.find(x=>x.id===pid);if(m&&p){p.pins.push({id:Date.now(),num:m.num,brand:m.brand,hex:m.hex,code,zone,done:false});p.open=true;saveDB();closeModal('mPin');renderProjects();}}
+function togglePinDone(pid,pinId){const p=db.projects.find(x=>x.id===pid),pin=p&&p.pins.find(x=>x.id===pinId);if(pin){pin.done=!pin.done;saveDB();renderProjects();}}
+function delPin(pid,pinId){const p=db.projects.find(x=>x.id===pid);if(p){p.pins=p.pins.filter(x=>x.id!==pinId);saveDB();renderProjects();}}
+function renderProjects(){document.getElementById('pcnt').textContent=db.projects.length;const flt=document.getElementById('pFilter').value,stMap={work:['🎨 В процессе','st-work'],plan:['📋 В планах','st-plan'],done:['✅ Готово','st-done']},list=db.projects.filter(p=>flt==='all'||(p.status||'work')===flt),box=document.getElementById('projList');box.innerHTML='';if(!list.length){const emp=el('div','sub','Добавьте свою первую раскраску сверху');emp.style.cssText='text-align:center;padding:24px';box.appendChild(emp);applyLang();return;}list.forEach(p=>{const st=stMap[p.status||'work'],isOpen=p.open!==false,donePins=p.pins.filter(x=>x.done).length,card=el('div','pcard'+((p.status||'work')==='done'?' done-proj':'')),hd=el('div','phead'),th=el('label','pthumb');if(p.thumb){const im=document.createElement('img');im.src=p.thumb;th.appendChild(im);}else th.append('🖼️');const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.onchange=e=>setProjThumb(p.id,e);th.appendChild(fi);const gr=el('div','grow','',()=>toggleProjOpen(p.id));gr.style.cursor='pointer';const nm=el('div','',p.name);nm.style.cssText='font-size:15px;font-weight:700;margin-bottom:4px';const br=el('div');br.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';const sb=el('button','pstat '+st[1],st[0],e=>{e.stopPropagation();cycleStatus(p.id);});const tb=el('button','btn '+(activeTimer&&activeTimer.id===p.id?'btn-on':'btn-s'),'',e=>{e.stopPropagation();toggleTimer(p.id);});tb.style.cssText='padding:3px 8px;font-size:11px';const ts=el('span','',fmtSec(p.sec));ts.id='tm_'+p.id;tb.append('⏱ ',ts);br.append(sb,tb);gr.append(nm,br);const eb=el('button','btn btn-s','✏️',()=>openProjEdit(p.id));eb.style.padding='6px 9px';hd.append(th,gr,eb);card.appendChild(hd);const pw=el('div','pbar-wrap'),b1=el('button','pstep','−10%',()=>stepProj(p.id,-10)),pb=el('div','pbar'),pf=el('div','pbar-fill');pf.style.width=(p.pct||0)+'%';pb.appendChild(pf);const pt=el('strong','',(p.pct||0)+'%');pt.style.cssText='font-size:12px;min-width:34px;text-align:center';const b2=el('button','pstep','+10%',()=>stepProj(p.id,10));pw.append(b1,pb,pt,b2);card.appendChild(pw);if(p.note){const nt=el('div','sub','📝 '+p.note);nt.style.cssText='background:var(--card);padding:6px 8px;border-radius:8px;margin-bottom:6px';card.appendChild(nt);}const ph=el('div','','',()=>toggleProjOpen(p.id));ph.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-top:6px;cursor:pointer';const s1=el('span','sub',`Палитра картины (${donePins}/${p.pins.length})`);s1.style.fontWeight='700';ph.append(s1,el('span','sub',isOpen?'▲ Свернуть':'▼ Показать'));card.appendChild(ph);if(isOpen){if(p.pins.length)p.pins.forEach(pin=>{const pr=el('div','pin-row'+(pin.done?' checked':''),'',()=>togglePinDone(p.id,pin.id)),pc=el('span','pchk',pin.done?'✓':''),pd=el('span');pd.style.cssText=`width:16px;height:16px;border-radius:50%;background:${pin.hex};border:1px solid #666;flex-shrink:0`;pr.append(pc,pd);if(pin.code)pr.appendChild(el('span','code-tag',pin.code));const pg=el('div','grow');pg.append(el('b','',pin.num),' ',el('span','sub',pin.brand||''));if(pin.zone)pg.appendChild(el('div','sub',pin.zone));const dx=el('b','','✕',e=>{e.stopPropagation();delPin(p.id,pin.id);});dx.style.cssText='color:var(--red);padding:4px 6px';pr.append(pg,dx);card.appendChild(pr);});else{const no=el('div','sub','Нажмите 📌 рядом с любым маркером на вкладке «Подбор»');no.style.marginTop='6px';card.appendChild(no);}}box.appendChild(card);});applyLang();}
+function exportDB(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='art-penal-backup.json';a.click();}
+function importDB(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(data.markers){db=data;saveDB();renderLists();renderPalette();renderProjects();alert(curLang==='en'?'Backup loaded!':'База загружена!');}}catch(err){alert(curLang==='en'?'File read error':'Ошибка чтения файла');}};r.readAsText(f);}
+const D={
+  "🎨 Арт-Пенал":"🎨 Art-Penal","Сфотографируйте схему или выкраску":"Take a photo of a chart or swatch",
+  "📷 Камера":"📷 Camera","🖼️ Из галереи":"🖼️ Gallery","⚪ Баланс Б.":"⚪ White Bal.",
+  "🎯 Подбор":"🎯 Match","🗂️ Набор (":"🗂️ My Set (","📖 Проекты (":"📖 Projects (",
+  "Наведите прицел":"Aim the crosshair","Двигайте и приближайте фото под крестик":"Pan & zoom photo under the crosshair",
+  "БЛИЖАЙШИЕ В ВАШЕМ НАБОРЕ:":"CLOSEST IN YOUR SET:","ДОБАВИТЬ В НАБОР:":"ADD TO YOUR SET:",
+  "+ Сохранить":"+ Save","+ Добавить":"+ Add","Все раскраски":"All coloring books",
+  "🎨 В процессе":"🎨 In progress","📋 В планах":"📋 Planned","✅ Готовые":"✅ Completed",
+  "✅ Готово!":"✅ Done!","✅ Готово":"✅ Done","Сохранить":"Save","Удалить":"Delete",
+  "Удалить проект":"Delete project","Сохранить в раскраску":"Save to coloring book",
+  "❓ Памятка художника":"❓ Artist Guide","Бренды и материалы":"Brands & Materials",
+  "Бренды:":"Brands:","Материалы:":"Materials:","Редактировать цвет":"Edit Color",
+  "⚠️ Заканчивается (пора докупить)":"⚠️ Running low (restock soon)",
+  "📌 Добавить в палитру картины":"📌 Pin to Coloring Book","Выберите раскраску:":"Select coloring book:",
+  "Значок со схемы и подсказка:":"Chart symbol & note:","Настройки раскраски":"Project Settings",
+  "Название картины / книги:":"Book / Picture title:","Статус:":"Status:","Заметка:":"Note:",
+  "⚙️ Настройки и база":"⚙️ Settings & Backup",
+  "Сохраните всю базу цветов, брендов и проектов в файл.":"Export your entire colors, brands, and projects database to a file.",
+  "💾 Скачать базу":"💾 Export Backup","📂 Загрузить":"📂 Import Backup",
+  "Без бренда":"No brand","Без материала":"No material",
+  "Все бренды":"All brands","Все материалы":"All materials",
+  "Акриловые маркеры":"Acrylic markers","Гелевые ручки":"Gel pens",
+  "Список пуст":"List is empty","▲ Свернуть":"▲ Hide","▼ Показать":"▼ Show",
+  "Нажмите 📌 рядом с любым маркером на вкладке «Подбор»":"Tap 📌 next to any marker on the Match tab",
+  "Добавьте свою первую раскраску сверху":"Add your first coloring book above",
+  "Моя первая раскраска":"My first coloring book",
+  "1. Свет — залог точности":"1. Good light = accurate match",
+  "2. Оцифровка своей выкраски":"2. Digitize your swatch sheet",
+  "3. Поиск оттенка для раскраски":"3. Find the right shade",
+  "4. Проекты, значки Hachette и копия":"4. Projects, Hachette codes & backup"
+};
+const P={
+  "Код ★/A1":"Code ★/A1","№ маркера (напр. 142)":"Marker # (e.g. 142)",
+  "🔍 Поиск по №, коду ★/A1, бренду...":"🔍 Search #, code ★/A1, brand...",
+  "Новая картина (напр. Стич, Замок)":"New project (e.g. Stitch, Castle)",
+  "Новый бренд":"New brand","Новый материал":"New material","№ маркера":"Marker #",
+  "Где красить (Небо, Глаза)":"Where to color (Sky, Eyes)","Название":"Title",
+  "Подсказки по слоям, контурам...":"Notes on layers, outlines..."
+};
+const G_EN=[
+  "Take photos in daylight near a window or turn on the flashlight 🔦 in the camera. If light is yellow, tap ⚪ White Bal. and tap a clean white spot on the paper.",
+  "Take a photo of your swatch sheet. Pan and zoom with two fingers under the center crosshair (avoiding black outlines), enter the marker number, and tap + Save.",
+  "Aim the crosshair at a spot on the chart. Top-5 closest markers will appear below. Check the split circle: if the border between left and right halves disappears, it is a perfect match!",
+  "Tap 📌 next to a matched marker to pin it to your coloring book with its chart code (★, ▲, A1). Back up your database anytime via ⚙️ → 💾 Export Backup."
+];
+const G_RU=[
+  "Фотографируйте выкраску и схему днем у окна или включайте фонарик 🔦 в камере. Если свет желтый, нажмите ⚪ Баланс Б. и ткните в чистый белый лист рядом с рисунком.",
+  "Сфотографируйте лист с выкраской. Двигайте и приближайте фото двумя пальцами под центральный прицел (не задевая черный контур), впишите номер маркера и нажмите + Сохранить.",
+  "Наведите прицел на участок схемы. В блоке «Ближайшие в вашем наборе» появится Топ-5 маркеров. Смотрите на двойной кружок: если граница между левой и правой половинкой незаметна — оттенок совпал идеально!",
+  "Нажмите 📌 у найденного маркера, чтобы закрепить его за картиной с кодом схемы (★, ▲, A1). Не забывайте делать резервную копию базы через ⚙️ → 💾 Скачать базу."
+];
+const R=Object.fromEntries(Object.entries(D).map(([k,v])=>[v,k])),RP=Object.fromEntries(Object.entries(P).map(([k,v])=>[v,k]));
+let curLang=localStorage.getItem('ap_lang')||((navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en');
+function switchLang(){curLang=curLang==='ru'?'en':'ru';localStorage.setItem('ap_lang',curLang);applyLang();}
+function applyLang(){
+  const m=curLang==='en'?D:R,mp=curLang==='en'?P:RP,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;while(n=w.nextNode()){
+    const t=n.nodeValue.trim();
+    if(m[t])n.nodeValue=n.nodeValue.replace(t,m[t]);
+    else if(curLang==='en'&&t.startsWith('Палитра картины ('))n.nodeValue=n.nodeValue.replace('Палитра картины','Book palette');
+    else if(curLang==='ru'&&t.startsWith('Book palette ('))n.nodeValue=n.nodeValue.replace('Book palette','Палитра картины');
+    else if(curLang==='en'&&t.startsWith('Раскраска #'))n.nodeValue=n.nodeValue.replace('Раскраска #','Coloring #');
+    else if(curLang==='ru'&&t.startsWith('Coloring #'))n.nodeValue=n.nodeValue.replace('Coloring #','Раскраска #');
+    else if(curLang==='en'&&/^\d+ч \d+м$/.test(t))n.nodeValue=t.replace('ч','h').replace('м','m');
+    else if(curLang==='ru'&&/^\d+h \d+m$/.test(t))n.nodeValue=t.replace('h','ч').replace('m','м');
+  }
+  document.querySelectorAll('#mGuide .gstep').forEach((el,i)=>{
+    const b=el.querySelector('b');if(!b)return;
+    const title=b.textContent;
+    el.innerHTML=`<b>${title}</b>`+(curLang==='en'?G_EN[i]:G_RU[i]);
+  });
+  document.querySelectorAll('input,textarea').forEach(el=>{if(mp[el.placeholder])el.placeholder=mp[el.placeholder];});
+  const b=document.getElementById('langBtn');
+  if(b)b.textContent=curLang==='ru'?'🌐 Язык: RU (переключить на EN)':'🌐 Language: EN (switch to RU)';
+}
+renderLists();renderPalette();renderProjects();
+</script>
+</body>
+</html>
