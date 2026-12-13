@@ -19,7 +19,14 @@
   *Track your coloring books with cover thumbnails, progress bars, built-in session timers, and per-book color checklists.*
 * **🌐 Двуязычный интерфейс (RU / EN) и полная автономность:** работает офлайн, адаптирован под смартфоны и планшеты, поддерживает экспорт и импорт резервной копии в JSON.  
   *Bilingual UI (RU / EN), responsive phone & tablet layout, works 100% offline with one-click JSON backup/restore.*
+  
+## 📲 Установка и запуск / Installation & Setup
 
+### 🤖 Android (APK)
+1. Перейдите в раздел **[Releases](https://github.com)** и скачайте файл `.apk`.  
+   *Go to **[Releases](https://github.com)** and download the `.apk` file.*
+2. Откройте скачанный файл и разрешите установку. При первом запуске разрешите доступ к **камере**.  
+   *Open the downloaded file to install. Grant **Camera** permission on first launch.*
 ---
 
 ### 🍏 iPhone / iPad (как отдельное приложение / Web App)
