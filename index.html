@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Swatchly — Палитра и шпаргалки</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --panel: #11131a;
+      --card: #181b26;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #3b82f6;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); z-index: 10; }
+    .logo { font-weight: 800; font-size: 16px; background: linear-gradient(90deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .h-actions { display: flex; gap: 6px; align-items: center; }
+    .badge { font-size: 11px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; padding: 6px 10px; border-radius: 12px; font-weight: 700; border: 1px solid rgba(59, 130, 246, 0.25); cursor: pointer; }
+    .viewport { position: relative; height: 36vh; flex-shrink: 0; background: #050508; overflow: hidden; touch-action: none; display: flex; align-items: center; justify-content: center; transition: height 0.25s ease; }
+    .viewport.collapsed { height: 0; }
+    .stage { width: 100%; height: 100%; transform-origin: 0 0; position: relative; display: flex; align-items: center; justify-content: center; }
+    canvas#photoCanvas { width: 100%; height: 100%; object-fit: contain; display: none; }
+    video#cameraStream { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .placeholder { text-align: center; color: var(--muted); padding: 20px; font-size: 13px; line-height: 1.5; }
+    .pin { position: absolute; width: 22px; height: 22px; border: 2.5px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; display: none; box-shadow: 0 0 0 2px #000; }
+    #loupe { position: fixed; width: 86px; height: 86px; border-radius: 50%; border: 3px solid #60a5fa; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9); pointer-events: none; display: none; z-index: 50; transform: translate(-50%, -135%); }
+    .action-bar { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(17, 19, 26, 0.85); backdrop-filter: blur(12px); padding: 5px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.14); z-index: 5; }
+    .btn { border: none; padding: 9px 15px; border-radius: 20px; font-weight: 700; font-size: 12.5px; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--green)); }
+    .btn-secondary { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .btn-snap { background: #ef4444; }
+    .workspace { flex: 1; background: var(--panel); padding: 10px 14px 50px; overflow-y: auto; border-top: 1px solid var(--border); }
+    .collapse-toggle { text-align: center; background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 6px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); cursor: pointer; }
+    .color-box { display: flex; align-items: center; gap: 8px; background: var(--card); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .swatch-preview { width: 38px; height: 38px; border-radius: 10px; background: #282d3f; border: 2px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; }
+    .tool-btn { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); padding: 7px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tool-btn.active { background: #facc15; color: #000; }
+    .tool-btn.save { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.4); }
+    .row-scroll { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; align-items: center; }
+    .row-scroll::-webkit-scrollbar { display: none; }
+    .tab { background: var(--card); color: var(--muted); padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+    .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .chip { background: var(--card); color: #cbd5e1; padding: 6px 11px; border-radius: 18px; font-size: 11.5px; font-weight: 600; white-space: nowrap; border: 1px solid var(--border); display: flex; align-items: center; gap: 5px; }
+    .chip.active { background: #f8fafc; color: #090a0f; font-weight: 800; }
+    .add-pill { background: transparent; border: 1px dashed rgba(255, 255, 255, 0.28); color: #94a3b8; }
+    .del-x { opacity: 0.7; font-size: 11px; padding: 0 2px; }
+    .search-input { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 8px 12px; font-size: 12.5px; margin-bottom: 8px; outline: none; }
+    .match-card { display: flex; align-items: center; gap: 9px; background: var(--card); border: 1px solid var(--border); padding: 9px 11px; border-radius: 14px; margin-bottom: 7px; }
+    .match-card.dry { opacity: 0.45; }
+    .match-swatch { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; }
+    .match-info { flex: 1; min-width: 0; }
+    .match-title { font-weight: 700; font-size: 13.5px; }
+    .match-sub { font-size: 11px; color: var(--muted); }
+    .match-pct { font-weight: 800; font-size: 12.5px; padding: 4px 8px; border-radius: 9px; background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .match-pct.mid { background: rgba(250, 204, 21, 0.15); color: #facc15; }
+    .match-pct.low { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+    .icon-btn { background: rgba(255, 255, 255, 0.07); color: var(--text); border: none; border-radius: 8px; padding: 6px 8px; font-size: 11.5px; font-weight: 700; }
+    .sheets-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .sheets-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+    .sheets-bar select { flex: 1; min-width: 0; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px; border-radius: 11px; font-size: 12px; font-weight: 700; }
+    .sheet-item { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; font-size: 12.5px; }
+    .note-tag { background: rgba(59, 130, 246, 0.2); color: #60a5fa; font-weight: 700; padding: 3px 8px; border-radius: 7px; font-size: 11px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal { position: fixed; inset: 0; background: rgba(9, 10, 15, 0.96); z-index: 30; display: none; flex-direction: column; padding: 16px; overflow-y: auto; }
+    .modal textarea { flex: 1; min-height: 160px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; margin: 10px 0; font-family: monospace; }
+  </style>
+</head>
+<body>
+
+  <canvas id="loupe" width="86" height="86"></canvas>
+
+  <header class="header">
+    <div class="logo">🎨 Swatchly</div>
+    <div class="h-actions">
+      <button class="badge" id="backupBtn">📥 База (0)</button>
+      <div class="badge" id="statusBadge" style="cursor:default">Готов</div>
+    </div>
+  </header>
+
+  <section class="viewport" id="viewport">
+    <div class="stage" id="stage">
+      <div class="placeholder" id="placeholder">
+        📷 Сделайте фото палитры или раскраски<br>
+        <small>или загрузите скан из галереи</small>
+      </div>
+      <video id="cameraStream" autoplay playsinline></video>
+      <canvas id="photoCanvas"></canvas>
+      <div class="pin" id="colorPin"></div>
+    </div>
+
+    <div class="action-bar" id="defaultControls">
+      <button class="btn btn-primary" id="openCamBtn">📷 Камера</button>
+      <button class="btn btn-secondary" id="openGalBtn">🖼 Галерея</button>
+    </div>
+
+    <div class="action-bar" id="camControls" style="display: none;">
+      <button class="btn btn-snap" id="takePhotoBtn">📸 Сфоткать</button>
+      <button class="btn btn-secondary" id="closeCamBtn">✕ Отмена</button>
+    </div>
+
+    <input type="file" id="galleryInput" accept="image/*" style="display: none;">
+    <input type="file" id="fallbackCamInput" accept="image/*" capture="environment" style="display: none;">
+  </section>
+
+  <main class="workspace">
+    <div class="collapse-toggle" id="toggleViewBtn">🔽 Свернуть окно фото</div>
+
+    <div class="color-box">
+      <div class="swatch-preview" id="pickedColorBox"></div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-weight: 700; font-size: 13.5px;" id="hexLabel">Цвет не выбран</div>
+        <div style="font-size: 11px; color: var(--muted);" id="rgbLabel">Коснитесь фото для пробы</div>
+      </div>
+      <button class="tool-btn" id="seriesBtn" title="Быстрое добавление выкраски">⚡ Серия</button>
+      <button class="tool-btn save" id="addSwatchBtn" style="display: none;">+ В базу</button>
+      <button class="tool-btn" id="wbBtn" title="Баланс белого">⚪ Баланс</button>
+    </div>
+
+    <div class="row-scroll" id="matRow"></div>
+    <div class="row-scroll" id="brandRow"></div>
+
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск по номеру или бренду...">
+
+    <div id="matchesList"></div>
+
+    <div class="sheets-box">
+      <div style="font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 6px;">📋 ШПАРГАЛКИ (КНИГА / ДЕТАЛЬ)</div>
+      <div class="sheets-bar">
+        <select id="sheetSelect"></select>
+        <button class="icon-btn" id="newSheetBtn">+ Лист</button>
+        <button class="icon-btn" id="cardGenBtn" style="color: #60a5fa;">🖼 Карточка</button>
+        <button class="icon-btn" id="delSheetBtn" style="color: #f87171;">🗑</button>
+      </div>
+      <div id="sheetItemsList"></div>
+    </div>
+  </main>
+
+  <div class="modal" id="backupModal">
+    <div style="font-weight: 800; font-size: 16px;">💾 Резервная копия базы и шпаргалок</div>
+    <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Сохраните файл JSON на телефон, чтобы не потерять цвета при обновлении APK.</div>
+    <div style="display: flex; gap: 8px; margin-top: 10px;">
+      <button class="btn btn-primary" id="exportJsonBtn" style="flex: 1; justify-content: center;">⬇ Скачать файл (.json)</button>
+      <button class="btn btn-secondary" id="importJsonBtn" style="flex: 1; justify-content: center;">📂 Загрузить файл</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" style="display: none;">
+    </div>
+    <textarea id="backupText" readonly></textarea>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-secondary" id="copyTextBtn" style="flex: 1; justify-content: center;">📋 Копировать текст</button>
+      <button class="btn btn-secondary" id="closeBackupBtn" style="flex: 1; justify-content: center;">Закрыть</button>
+    </div>
+  </div>
+
+  <div class="modal" id="cardModal">
+    <div style="font-weight: 800; font-size: 16px;">🖼 Карточка-рецепт</div>
+    <div style="font-size: 12px; color: var(--muted); margin: 4px 0 10px;">Зажмите картинку пальцем, чтобы сохранить в галерею, или нажмите «Скачать».</div>
+    <img id="recipeImg" style="width: 100%; border-radius: 14px; border: 1px solid var(--border);" alt="Карточка">
+    <div style="display: flex; gap: 8px; margin-top: 12px;">
+      <a id="downloadCardLink" class="btn btn-primary" style="flex: 1; justify-content: center; text-decoration: none;">⬇ Скачать PNG</a>
+      <button class="btn btn-secondary" id="closeCardBtn" style="flex: 1; justify-content: center;">Закрыть</button>
+    </div>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    let DB = JSON.parse(localStorage.getItem('swatchly_user_db') || '[]');
+    let SCHEMA = JSON.parse(localStorage.getItem('swatchly_schema') || '{}');
+    let SHEETS = JSON.parse(localStorage.getItem('swatchly_sheets') || '{"Моя раскраска":[]}');
+    let curSheet = localStorage.getItem('swatchly_cur_sheet') || Object.keys(SHEETS)[0] || 'Моя раскраска';
+
+    let actMat = Object.keys(SCHEMA)[0] || null;
+    let actBrand = 'ALL';
+    let lastPicked = null;
+    let seriesMode = false;
+    let viewCollapsed = false;
+
+    function saveAll() {
+      localStorage.setItem('swatchly_user_db', JSON.stringify(DB));
+      localStorage.setItem('swatchly_schema', JSON.stringify(SCHEMA));
+      localStorage.setItem('swatchly_sheets', JSON.stringify(SHEETS));
+      localStorage.setItem('swatchly_cur_sheet', curSheet);
+      $('backupBtn').textContent = `📥 База (${DB.length})`;
+    }
+
+    $('toggleViewBtn').onclick = () => {
+      viewCollapsed = !viewCollapsed;
+      $('viewport').classList.toggle('collapsed', viewCollapsed);
+      $('toggleViewBtn').textContent = viewCollapsed ? '🔼 Развернуть окно фото' : '🔽 Свернуть окно фото';
+    };
+
+    $('seriesBtn').onclick = () => {
+      seriesMode = !seriesMode;
+      $('seriesBtn').classList.toggle('active', seriesMode);
+      $('statusBadge').textContent = seriesMode ? '⚡ Режим серии' : 'Готов';
+    };
+
+    function rgbToLab(r, g, b) {
+      let [R, G, B] = [r, g, b].map(v => {
+        v /= 255;
+        return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
+      });
+      let X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+      let Y = (R * 0.2126 + G * 0.7152 + B * 0.0722) / 1.00000;
+      let Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+      [X, Y, Z] = [X, Y, Z].map(v => v > 0.008856 ? Math.cbrt(v) : (7.787 * v) + 16 / 116);
+      return [(116 * Y) - 16, 500 * (X - Y), 200 * (Y - Z)];
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function calcMatchPercent(rgb1, rgb2) {
+      const lab1 = rgbToLab(...rgb1);
+      const lab2 = rgbToLab(...rgb2);
+      const deltaE = Math.hypot(lab1[0] - lab2[0], lab1[1] - lab2[1], lab1[2] - lab2[2]);
+      return Math.max(0, Math.min(100, Math.round(100 - (deltaE * 1.5))));
+    }
+    function renderNavigation() {
+      const matRow = $('matRow');
+      matRow.innerHTML = '';
+      const mats = Object.keys(SCHEMA);
+      if (mats.length && (!actMat || !SCHEMA[actMat])) actMat = mats[0];
+
+      mats.forEach(m => {
+        const tab = document.createElement('div');
+        tab.className = 'tab' + (m === actMat ? ' active' : '');
+        const label = document.createElement('span');
+        label.textContent = m;
+        tab.appendChild(label);
+
+        tab.onclick = () => { actMat = m; actBrand = 'ALL'; renderNavigation(); refreshList(); };
+
+        if (m === actMat) {
+          const del = document.createElement('span');
+          del.className = 'del-x';
+          del.textContent = '✕';
+          del.onclick = e => {
+            e.stopPropagation();
+            if (confirm(`Удалить материал «${m}», его бренды и все оттенки?`)) {
+              delete SCHEMA[m];
+              DB = DB.filter(item => item.mat !== m);
+              actMat = Object.keys(SCHEMA)[0] || null;
+              actBrand = 'ALL';
+              saveAll(); renderNavigation(); refreshList();
+            }
+          };
+          tab.appendChild(del);
+        }
+        matRow.appendChild(tab);
+      });
+
+      const addMatBtn = document.createElement('div');
+      addMatBtn.className = 'tab add-pill';
+      addMatBtn.textContent = '+ Материал';
+      addMatBtn.onclick = () => {
+        const name = prompt('Введите название материала (например: Маркеры, Карандаши, Акварель):', '');
+        if (!name || !name.trim()) return;
+        const clean = name.trim();
+        if (!SCHEMA[clean]) SCHEMA[clean] = [];
+        actMat = clean; actBrand = 'ALL';
+        saveAll(); renderNavigation(); refreshList();
+      };
+      matRow.appendChild(addMatBtn);
+
+      const brandRow = $('brandRow');
+      brandRow.innerHTML = '';
+      if (!actMat) return;
+
+      const allChip = document.createElement('div');
+      allChip.className = 'chip' + (actBrand === 'ALL' ? ' active' : '');
+      allChip.textContent = 'Все бренды';
+      allChip.onclick = () => { actBrand = 'ALL'; renderNavigation(); refreshList(); };
+      brandRow.appendChild(allChip);
+
+      (SCHEMA[actMat] || []).forEach(b => {
+        const chip = document.createElement('div');
+        chip.className = 'chip' + (actBrand === b ? ' active' : '');
+        const bName = document.createElement('span');
+        bName.textContent = b;
+        chip.appendChild(bName);
+
+        chip.onclick = () => { actBrand = b; renderNavigation(); refreshList(); };
+
+        if (actBrand === b) {
+          const delB = document.createElement('span');
+          delB.className = 'del-x';
+          delB.textContent = '✕';
+          delB.onclick = e => {
+            e.stopPropagation();
+            if (confirm(`Удалить бренд «${b}» и его оттенки?`)) {
+              SCHEMA[actMat] = SCHEMA[actMat].filter(item => item !== b);
+              DB = DB.filter(item => !(item.mat === actMat && item.brand === b));
+              actBrand = 'ALL';
+              saveAll(); renderNavigation(); refreshList();
+            }
+          };
+          chip.appendChild(delB);
+        }
+        brandRow.appendChild(chip);
+      });
+
+      const addBrandBtn = document.createElement('div');
+      addBrandBtn.className = 'chip add-pill';
+      addBrandBtn.textContent = '+ Бренд';
+      addBrandBtn.onclick = () => {
+        const bName = prompt(`Введите бренд для «${actMat}»:`, '');
+        if (!bName || !bName.trim()) return;
+        const cleanB = bName.trim();
+        if (!SCHEMA[actMat].includes(cleanB)) SCHEMA[actMat].push(cleanB);
+        actBrand = cleanB;
+        saveAll(); renderNavigation(); refreshList();
+      };
+      brandRow.appendChild(addBrandBtn);
+    }
+    $('searchInput').oninput = () => refreshList();
+
+    function refreshList() {
+      const list = $('matchesList');
+      list.innerHTML = '';
+
+      if (!Object.keys(SCHEMA).length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:18px">Нажмите <b>«+ Материал»</b> выше, чтобы создать свою первую категорию.</div>';
+        return;
+      }
+
+      const query = $('searchInput').value.trim().toLowerCase();
+      let items = DB.filter(i => i.mat === actMat && (actBrand === 'ALL' || i.brand === actBrand));
+      if (query) items = items.filter(i => i.code.toLowerCase().includes(query) || i.brand.toLowerCase().includes(query));
+
+      if (!items.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:18px">Оттенков не найдено. Возьмите цвет пипеткой с фото и нажмите <b>«+ В базу»</b>.</div>';
+        return;
+      }
+
+      if (lastPicked) {
+        items = items.map(item => ({
+          ...item,
+          pct: calcMatchPercent([lastPicked.r, lastPicked.g, lastPicked.b], hexToRgb(item.hex))
+        })).sort((a, b) => b.pct - a.pct);
+      }
+
+      items.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'match-card' + (m.dry ? ' dry' : '');
+        let pctHtml = '';
+        if (lastPicked && typeof m.pct === 'number') {
+          const pctClass = m.pct >= 85 ? '' : (m.pct >= 65 ? ' mid' : ' low');
+          pctHtml = `<div class="match-pct${pctClass}">${m.pct}%</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="match-swatch" style="background:${m.hex}"></div>
+          <div class="match-info">
+            <div class="match-title">${m.brand} — № ${m.code}</div>
+            <div class="match-sub">${m.hex}${m.dry ? ' • закончился' : ''}</div>
+          </div>
+          ${pctHtml}
+        `;
+
+        const toSheetBtn = document.createElement('button');
+        toSheetBtn.className = 'icon-btn';
+        toSheetBtn.style.color = '#60a5fa';
+        toSheetBtn.textContent = '+ Лист';
+        toSheetBtn.onclick = () => {
+          const note = prompt('Для какой детали этот цвет? (например: Листья, Небо, Волосы):', '');
+          if (note === null) return;
+          if (!SHEETS[curSheet]) SHEETS[curSheet] = [];
+          SHEETS[curSheet].push({ id: Date.now() + Math.random(), brand: m.brand, code: m.code, hex: m.hex, note: note.trim() || 'Деталь' });
+          saveAll(); renderSheets();
+        };
+
+        const dryBtn = document.createElement('button');
+        dryBtn.className = 'icon-btn';
+        dryBtn.textContent = m.dry ? '🚫' : '💧';
+        dryBtn.onclick = () => { m.dry = !m.dry; saveAll(); refreshList(); };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'icon-btn';
+        delBtn.style.color = '#f87171';
+        delBtn.textContent = '🗑';
+        delBtn.onclick = () => {
+          if (confirm(`Удалить оттенок ${m.brand} №${m.code}?`)) {
+            DB = DB.filter(x => x.id !== m.id);
+            saveAll(); refreshList();
+          }
+        };
+
+        card.append(toSheetBtn, dryBtn, delBtn);
+        list.appendChild(card);
+      });
+    }
+
+    function promptAndSaveSwatch(isQuickSeries) {
+      if (!lastPicked) return;
+      let mat = actMat;
+      if (!mat) {
+        const newMat = prompt('Введите название материала (например: Маркеры):', '');
+        if (!newMat || !newMat.trim()) return;
+        mat = newMat.trim();
+        SCHEMA[mat] = [];
+        actMat = mat;
+      }
+
+      let brand = actBrand !== 'ALL' ? actBrand : (SCHEMA[mat][0] || '');
+      if (!brand) {
+        const newBrand = prompt(`Введите бренд для «${mat}»:`, '');
+        if (!newBrand || !newBrand.trim()) return;
+        brand = newBrand.trim();
+        SCHEMA[mat].push(brand);
+        actBrand = brand;
+      } else if (!isQuickSeries) {
+        const confirmBrand = prompt('Бренд (оставьте текущий или введите новый):', brand);
+        if (!confirmBrand || !confirmBrand.trim()) return;
+        brand = confirmBrand.trim();
+        if (!SCHEMA[mat].includes(brand)) SCHEMA[mat].push(brand);
+        actBrand = brand;
+      }
+
+      const code = prompt(`Номер оттенка (${brand}):`, '');
+      if (!code || !code.trim()) return;
+
+      DB.unshift({ id: Date.now() + Math.random(), mat, brand, code: code.trim(), hex: lastPicked.hex, dry: false });
+      saveAll(); renderNavigation(); refreshList();
+    }
+
+    $('addSwatchBtn').onclick = () => promptAndSaveSwatch(false);
+
+    function renderSheets() {
+      const sel = $('sheetSelect');
+      sel.innerHTML = '';
+      const names = Object.keys(SHEETS);
+      if (!names.length) {
+        SHEETS['Моя раскраска'] = [];
+        curSheet = 'Моя раскраска';
+      } else if (!SHEETS[curSheet]) {
+        curSheet = names[0];
+      }
+
+      Object.keys(SHEETS).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${name} (${SHEETS[name].length})`;
+        if (name === curSheet) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const list = $('sheetItemsList');
+      list.innerHTML = '';
+      const arr = SHEETS[curSheet] || [];
+
+      if (!arr.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">Нажмите <b>«+ Лист»</b> на любом оттенке выше, чтобы добавить его в шпаргалку для раскраски.</div>';
+        return;
+      }
+
+      arr.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'sheet-item';
+        row.innerHTML = `
+          <div style="width:24px;height:24px;border-radius:6px;background:${item.hex};flex-shrink:0"></div>
+          <div class="note-tag">${item.note}</div>
+          <div style="flex:1;font-weight:700">${item.brand} — № ${item.code}</div>
+        `;
+        const rm = document.createElement('button');
+        rm.className = 'icon-btn';
+        rm.style.color = '#f87171';
+        rm.textContent = '✕';
+        rm.onclick = () => {
+          SHEETS[curSheet] = SHEETS[curSheet].filter(x => x.id !== item.id);
+          saveAll(); renderSheets();
+        };
+        row.appendChild(rm);
+        list.appendChild(row);
+      });
+    }
+
+    $('sheetSelect').onchange = () => { curSheet = $('sheetSelect').value; saveAll(); renderSheets(); };
+
+    $('newSheetBtn').onclick = () => {
+      const name = prompt('Название новой книги или страницы раскраски:', '');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!SHEETS[clean]) SHEETS[clean] = [];
+      curSheet = clean;
+      saveAll(); renderSheets();
+    };
+
+    $('delSheetBtn').onclick = () => {
+      const keys = Object.keys(SHEETS);
+      if (keys.length <= 1) {
+        if (confirm('Очистить текущий список?')) { SHEETS[curSheet] = []; saveAll(); renderSheets(); }
+        return;
+      }
+      if (confirm(`Удалить лист «${curSheet}»?`)) {
+        delete SHEETS[curSheet];
+        curSheet = Object.keys(SHEETS)[0];
+        saveAll(); renderSheets();
+      }
+    };
+
+    $('cardGenBtn').onclick = () => {
+      const arr = SHEETS[curSheet] || [];
+      if (!arr.length) return alert('Сначала добавьте хотя бы один оттенок в лист!');
+
+      const cv = document.createElement('canvas');
+      const W = 560, H = 110 + arr.length * 56;
+      cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+
+      c.fillStyle = '#0f1118';
+      c.fillRect(0, 0, W, H);
+      c.fillStyle = '#ffffff';
+      c.font = 'bold 24px sans-serif';
+      c.fillText('🎨 ' + curSheet, 26, 46);
+      c.fillStyle = '#94a3b8';
+      c.font = '14px sans-serif';
+      c.fillText(`Swatchly • Оттенков в рецепте: ${arr.length}`, 26, 74);
+
+      arr.forEach((it, i) => {
+        const y = 98 + i * 56;
+        c.fillStyle = '#181b26';
+        c.beginPath(); c.roundRect(22, y, W - 44, 46, 12); c.fill();
+        c.fillStyle = it.hex;
+        c.beginPath(); c.roundRect(32, y + 7, 32, 32, 8); c.fill();
+        c.fillStyle = '#3b82f6';
+        c.beginPath(); c.roundRect(76, y + 10, 96, 26, 6); c.fill();
+        c.fillStyle = '#ffffff';
+        c.font = 'bold 13px sans-serif';
+        c.textAlign = 'center';
+        c.fillText(it.note.slice(0, 11), 124, y + 28);
+        c.textAlign = 'left';
+        c.font = 'bold 16px sans-serif';
+        c.fillText(`${it.brand} — № ${it.code}`, 186, y + 29);
+      });
+
+      const dataUrl = cv.toDataURL('image/png');
+      $('recipeImg').src = dataUrl;
+      $('downloadCardLink').href = dataUrl;
+      $('downloadCardLink').download = `swatchly-${curSheet}.png`;
+      $('cardModal').style.display = 'flex';
+    };
+
+    $('closeCardBtn').onclick = () => $('cardModal').style.display = 'none';
+
+    $('backupBtn').onclick = () => {
+      $('backupText').value = DB.map(m => `${m.mat} | ${m.brand} | №${m.code} | ${m.hex}`).join('\n') || 'База пока пуста';
+      $('backupModal').style.display = 'flex';
+    };
+
+    $('closeBackupBtn').onclick = () => $('backupModal').style.display = 'none';
+
+    $('copyTextBtn').onclick = () => {
+      $('backupText').select();
+      document.execCommand('copy');
+      alert('✅ Список скопирован в буфер обмена!');
+    };
+
+    $('exportJsonBtn').onclick = () => {
+      const payload = { version: 3, db: DB, schema: SCHEMA, sheets: SHEETS, curSheet };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'swatchly-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    $('importJsonBtn').onclick = () => $('jsonFileInput').click();
+
+    $('jsonFileInput').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.db)) DB = data.db;
+          if (data.schema && typeof data.schema === 'object') SCHEMA = data.schema;
+          if (data.sheets && typeof data.sheets === 'object') SHEETS = data.sheets;
+          if (data.curSheet) curSheet = data.curSheet;
+          actMat = Object.keys(SCHEMA)[0] || null;
+          actBrand = 'ALL';
+          saveAll(); renderNavigation(); refreshList(); renderSheets();
+          $('backupModal').style.display = 'none';
+          alert(`✅ База успешно загружена! Оттенков: ${DB.length}`);
+        } catch (err) {
+          alert('Ошибка: неверный формат файла JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+    const video = $('cameraStream');
+    const canvas = $('photoCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const loupe = $('loupe');
+    const lCtx = loupe.getContext('2d');
+
+    let mediaStream = null;
+    let originalImageData = null;
+    let wbMode = false;
+    let scale = 1;
+
+    $('openCamBtn').onclick = async () => {
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } },
+          audio: false
+        });
+        video.srcObject = mediaStream;
+        $('placeholder').style.display = 'none';
+        canvas.style.display = 'none';
+        $('colorPin').style.display = 'none';
+        video.style.display = 'block';
+        $('defaultControls').style.display = 'none';
+        $('camControls').style.display = 'flex';
+        $('statusBadge').textContent = 'Камера';
+      } catch (err) {
+        $('fallbackCamInput').click();
+      }
+    };
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      video.style.display = 'none';
+      $('camControls').style.display = 'none';
+      $('defaultControls').style.display = 'flex';
+    }
+
+    $('closeCamBtn').onclick = () => {
+      stopCamera();
+      if (!originalImageData) $('placeholder').style.display = 'block';
+      else canvas.style.display = 'block';
+      $('statusBadge').textContent = 'Готов';
+    };
+
+    $('takePhotoBtn').onclick = () => {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0);
+      originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      stopCamera();
+      showCanvas();
+    };
+
+    $('openGalBtn').onclick = () => $('galleryInput').click();
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        stopCamera();
+        showCanvas();
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(file);
+      e.target.value = '';
+    }
+
+    $('galleryInput').onchange = handleFile;
+    $('fallbackCamInput').onchange = handleFile;
+
+    function showCanvas() {
+      $('placeholder').style.display = 'none';
+      canvas.style.display = 'block';
+      scale = 1;
+      $('stage').style.transform = 'scale(1)';
+      $('statusBadge').textContent = 'Фото готово';
+    }
+
+    $('wbBtn').onclick = () => {
+      if (!originalImageData) return alert('Сначала снимите или загрузите фото!');
+      wbMode = !wbMode;
+      $('wbBtn').classList.toggle('active', wbMode);
+      $('statusBadge').textContent = wbMode ? 'Тыкните в белый лист' : 'Готов';
+    };
+
+    function applyWhiteBalance(rW, gW, bW) {
+      if (rW < 40 || gW < 40 || bW < 40) return alert('Слишком темный участок, выберите чистый белый лист!');
+      const imgData = new ImageData(new Uint8ClampedArray(originalImageData.data), originalImageData.width, originalImageData.height);
+      const d = imgData.data;
+
+      const avgLum = (rW + gW + bW) / 3;
+      const targetLum = Math.min(232, Math.max(avgLum, 195));
+      const strength = 0.75;
+
+      const kR = 1 + ((targetLum / rW) - 1) * strength;
+      const kG = 1 + ((targetLum / gW) - 1) * strength;
+      const kB = 1 + ((targetLum / bW) - 1) * strength;
+
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = Math.min(255, Math.max(0, d[i] * kR));
+        d[i + 1] = Math.min(255, Math.max(0, d[i + 1] * kG));
+        d[i + 2] = Math.min(255, Math.max(0, d[i + 2] * kB));
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      wbMode = false;
+      $('wbBtn').classList.remove('active');
+      $('statusBadge').textContent = 'Баланс настроен';
+    }
+
+    function pickColorAt(clientX, clientY, showLoupe) {
+      if (canvas.style.display === 'none') return;
+      const rect = canvas.getBoundingClientRect();
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      if (relX < 0 || relX > 1 || relY < 0 || relY > 1) return;
+
+      const x = Math.floor(relX * canvas.width);
+      const y = Math.floor(relY * canvas.height);
+
+      const data = ctx.getImageData(Math.max(0, x - 1), Math.max(0, y - 1), 3, 3).data;
+      let r = 0, g = 0, b = 0, cnt = data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        r += data[i]; g += data[i + 1]; b += data[i + 2];
+      }
+      r = Math.round(r / cnt);
+      g = Math.round(g / cnt);
+      b = Math.round(b / cnt);
+
+      if (showLoupe) {
+        loupe.style.display = 'block';
+        loupe.style.left = clientX + 'px';
+        loupe.style.top = clientY + 'px';
+        lCtx.clearRect(0, 0, 86, 86);
+        lCtx.drawImage(canvas, x - 15, y - 15, 30, 30, 0, 0, 86, 86);
+        lCtx.strokeStyle = '#fff';
+        lCtx.lineWidth = 2;
+        lCtx.strokeRect(40, 40, 6, 6);
+      }
+
+      if (wbMode) {
+        if (!showLoupe) applyWhiteBalance(r, g, b);
+        return;
+      }
+
+      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      lastPicked = { r, g, b, hex };
+
+      $('pickedColorBox').style.background = hex;
+      $('hexLabel').textContent = hex;
+      $('rgbLabel').textContent = `RGB: ${r}, ${g}, ${b}`;
+      $('addSwatchBtn').style.display = 'inline-block';
+
+      const pin = $('colorPin');
+      pin.style.display = 'block';
+      pin.style.left = (relX * 100) + '%';
+      pin.style.top = (relY * 100) + '%';
+
+      refreshList();
+
+      if (!showLoupe && seriesMode) {
+        setTimeout(() => promptAndSaveSwatch(true), 80);
+      }
+    }
+
+    let isPinching = false, startDist = 0, startScale = 1;
+
+    $('viewport').addEventListener('touchstart', e => {
+      if (canvas.style.display === 'none') return;
+      if (e.touches.length === 2) {
+        isPinching = true;
+        loupe.style.display = 'none';
+        const t0 = e.touches[0], t1 = e.touches[1];
+        startDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+        startScale = scale;
+      } else if (e.touches.length === 1 && !isPinching) {
+        const t0 = e.touches[0];
+        pickColorAt(t0.clientX, t0.clientY, true);
+      }
+    });
+
+    $('viewport').addEventListener('touchmove', e => {
+      if (canvas.style.display === 'none') return;
+      if (e.touches.length === 2 && isPinching) {
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+        scale = Math.min(5, Math.max(1, startScale * (dist / startDist)));
+        $('stage').style.transform = `scale(${scale})`;
+      } else if (e.touches.length === 1 && !isPinching) {
+        const t0 = e.touches[0];
+        pickColorAt(t0.clientX, t0.clientY, true);
+      }
+    });
+
+    $('viewport').addEventListener('touchend', e => {
+      if (e.touches.length === 0) {
+        if (!isPinching && e.changedTouches.length === 1) {
+          const t0 = e.changedTouches[0];
+          pickColorAt(t0.clientX, t0.clientY, false);
+        }
+        isPinching = false;
+        loupe.style.display = 'none';
+      }
+    });
+
+    canvas.addEventListener('click', e => pickColorAt(e.clientX, e.clientY, false));
+
+    saveAll();
+    renderNavigation();
+    refreshList();
+    renderSheets();
+  </script>
+</body>
+</html>
