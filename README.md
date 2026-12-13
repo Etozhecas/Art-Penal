@@ -1,7 +1,7 @@
 # 🎨 Арт-Пенал / Art-Penal
 
 **Умный цифровой органайзер, точная пипетка и трекер проектов для любителей раскрасок по номерам (Hachette Disney, авторские схемы и т.д).**  
-*A smart color picker, marker catalog, and project tracker for color-by-number enthusiasts (Hachette, Disney, custom charts).*
+*A smart color picker, marker catalog, and project tracker for color-by-number enthusiasts (Hachette Disney, custom charts etc).*
 
 ---
 
