@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Арт-Пенал</title>
+<style>
+:root{
+  --bg:#000000;
+  --card:rgba(28,28,30,.9);
+  --c1:#1c1c1e;
+  --c2:#2c2c2e;
+  --seg:#1c1c1e;
+  --sact:#3a3a3c;
+  --acc:#0a84ff;
+  --grn:#30d158;
+  --red:#ff453a;
+  --txt:#ffffff;
+  --mut:#8e8e93;
+  --brd:rgba(255,255,255,.15);
+}
+body.light{
+  --bg:#f2f2f7;
+  --card:rgba(255,255,255,.92);
+  --c1:#ffffff;
+  --c2:#e5e5ea;
+  --seg:#e5e5ea;
+  --sact:#ffffff;
+  --acc:#007aff;
+  --grn:#34c759;
+  --red:#ff3b30;
+  --txt:#000000;
+  --mut:#6c6c70;
+  --brd:rgba(0,0,0,.16);
+}
+*{
+  box-sizing:border-box;
+  font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--txt);
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  inset:0;
+  height:100dvh;
+  overflow:hidden;
+}
+header{
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:var(--card);
+  backdrop-filter:blur(20px);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:.5px solid var(--brd);
+  z-index:20;
+}
+header h1{font-size:17px;margin:0}
+.hbtns,.row,.bgroup{display:flex;gap:7px;align-items:center}
+.row{margin-bottom:8px}
+.btn{
+  background:var(--acc);
+  color:#fff;
+  border:0;
+  padding:8px 12px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+.btn:active{transform:scale(.96);opacity:.85}
+.btn-s{background:var(--c2);color:var(--txt);border:.5px solid var(--brd)}
+.btn-d{background:rgba(255,69,58,.16);color:var(--red);padding:6px 10px}
+.btn-on{background:var(--grn);color:#000}
+.main{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0}
+#stage{
+  position:relative;
+  flex:1;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  touch-action:none;
+  min-height:0;
+}
+#stage.hidden{display:none}
+#wrap{position:relative;transform-origin:center}
+canvas{display:block;max-width:100vw;max-height:48vh}
+#empty{text-align:center;padding:20px;color:#98989f;font-size:14px}
+.badges{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:30}
+.bgroup{pointer-events:auto}
+.pill{
+  background:rgba(28,28,30,.78);
+  backdrop-filter:blur(16px);
+  color:#fff;
+  border:.5px solid rgba(255,255,255,.2);
+  height:30px;
+  padding:0 12px;
+  border-radius:15px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+.pill.active{background:var(--acc)}
+#cross{position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:25}
+#ring{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #000,inset 0 0 0 1.5px #000}
+#cross::before,#cross::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross::before{top:50%;left:-6px;right:-6px;height:1.5px}
+#cross::after{left:50%;top:-6px;bottom:-6px;width:1.5px}
+.sheet{background:var(--bg);border-top:.5px solid var(--brd);display:flex;flex-direction:column;height:49dvh;flex-shrink:0}
+.sheet.full{height:100%;flex:1}
+.tabs{display:flex;margin:8px 12px 4px;padding:3px;border-radius:11px;background:var(--seg);gap:2px}
+.tab{flex:1;padding:6px 4px;text-align:center;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;border-radius:8px}
+.tab.active{color:var(--txt);background:var(--sact)}
+.tc{flex:1;overflow-y:auto;padding:10px 12px calc(76px + env(safe-area-inset-bottom));display:none}
+.tc.active{display:block}
+.cur-row,.item{display:flex;align-items:center;gap:10px;background:var(--c1);padding:9px 12px;border-radius:15px;margin-bottom:8px;border:.5px solid var(--brd)}
+.item.best{border:1.5px solid var(--grn)}
+#swatch{width:40px;height:40px;border-radius:11px;border:.5px solid var(--brd);flex-shrink:0}
+.split,.dot{width:32px;height:32px;border-radius:50%;border:.5px solid var(--brd);flex-shrink:0;overflow:hidden;display:flex}
+.split div{flex:1}
+input,select{background:var(--c1);border:.5px solid var(--brd);color:var(--txt);padding:9px 11px;border-radius:12px;font-size:14px;outline:none}
+.grow{flex:1;min-width:0}
+.code-tag{background:#ffd60a;color:#000;font-weight:800;font-size:13px;padding:2px 7px;border-radius:7px;margin-right:5px}
+.pct{font-size:12px;font-weight:700;padding:4px 8px;border-radius:9px;background:rgba(48,209,88,.18);color:var(--grn)}
+.sub{font-size:12px;color:var(--mut)}
+.kbd{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  background:var(--card);
+  backdrop-filter:blur(24px);
+  border-top:.5px solid var(--brd);
+  padding:8px 10px calc(16px + env(safe-area-inset-bottom));
+  z-index:90;
+  display:none;
+  flex-direction:column;
+  gap:7px;
+}
+.kbd.open{display:flex}
+.kgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-height:190px;overflow-y:auto}
+.kkey{background:var(--c1);border:.5px solid var(--brd);color:var(--txt);height:36px;border-radius:9px;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fscreen{
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  z-index:60;
+  display:none;
+  flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  gap:8px;
+}
+.fscreen.open{display:flex}
+.psplit{display:flex;gap:10px;flex:1;min-height:0}
+.pleft{width:43%;max-width:190px;display:flex;align-items:center;flex-shrink:0}
+.pshot{
+  width:100%;
+  aspect-ratio:9/17;
+  max-height:100%;
+  border-radius:18px;
+  background:var(--c1);
+  border:1.5px dashed var(--brd);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:8px;
+  overflow:hidden;
+  cursor:pointer;
+}
+.pshot img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+.pright{flex:1;min-width:0;background:var(--c1);border:.5px solid var(--brd);border-radius:18px;padding:10px;display:flex;flex-direction:column}
+.ppins{flex:1;overflow-y:auto;margin-top:6px}
+.pbot{background:var(--c1);border:.5px solid var(--brd);border-radius:16px;padding:10px 12px;flex-shrink:0}
+.pstat{font-size:11px;padding:4px 9px;border-radius:9px;font-weight:700;border:0;background:rgba(10,132,255,.16);color:var(--acc);cursor:pointer}
+.pbar{flex:1;height:7px;background:var(--c2);border-radius:4px;overflow:hidden}
+.pfill{height:100%;background:var(--grn)}
+.pstep{background:var(--c2);border:.5px solid var(--brd);color:var(--txt);padding:4px 9px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer}
+.prow{display:flex;align-items:center;gap:8px;background:var(--c2);padding:7px 9px;border-radius:10px;margin-top:5px;font-size:13px;cursor:pointer}
+.prow.chk{opacity:.5;text-decoration:line-through}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:70}
+.modal.open{display:flex}
+.mbox{background:var(--c1);border:.5px solid var(--brd);border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--c2);padding:4px 10px;border-radius:14px;font-size:12px;margin:3px}
+@media(min-width:768px){
+  .main{flex-direction:row}
+  .sheet{width:400px;height:100%;border-top:0;border-left:.5px solid var(--brd)}
+}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎨 Арт-Пенал</h1>
+    <div class="hbtns">
+      <button class="btn btn-s" id="togCam" onclick="toggleStage()">🔼</button>
+      <button class="btn btn-s" onclick="openModal('mGuide')">❓</button>
+      <button class="btn btn-s" onclick="openModal('mSet')">⚙️</button>
+    </div>
+  </header>
+  <div class="main">
+    <div id="stage">
+      <div id="empty">
+        <div>Сфотографируйте схему или выкраску</div>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <label class="btn">📷 Камера<input type="file" id="camIn" accept="image/*" capture="environment" hidden></label>
+          <label class="btn btn-s">🖼️ Из галереи<input type="file" id="fIn2" accept="image/jpeg,image/png,image/webp" hidden></label>
+        </div>
+      </div>
+      <div id="wrap" style="display:none"><canvas id="cMain"></canvas></div>
+      <div id="cross">
+        <div id="ring"></div>
+      </div>
+      <div class="badges" id="badges" style="display:none">
+        <div class="bgroup">
+          <button class="pill" id="wbBtn" onclick="toggleWb()">⚪ Баланс Б.</button>
+          <button class="pill" id="wbRst" style="display:none" onclick="resetWb()">✕</button>
+        </div>
+        <div class="bgroup">
+          <button class="pill" id="zBtn" style="display:none" onclick="resetZoom()">100%</button>
+          <button class="pill" onclick="closePhoto()">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="sheet">
+      <div class="tabs">
+        <div class="tab active" onclick="setTab(0)">🎯 Подбор</div>
+        <div class="tab" onclick="setTab(1)">🗂️ Набор (<span id="cnt">0</span>)</div>
+        <div class="tab" onclick="openProj()">📖 Проекты (<span id="pcnt">0</span>)</div>
+      </div>
+      <div class="tc active" id="t0">
+        <div class="cur-row">
+          <div id="swatch"></div>
+          <div class="grow">
+            <strong id="hexTxt">Наведите прицел</strong>
+            <div class="sub" id="rgbTxt">Двигайте фото под крестик</div>
+          </div>
+        </div>
+        <div id="mBox" style="display:none">
+          <div class="sub" style="margin-bottom:5px;font-weight:700">БЛИЖАЙШИЕ В НАБОРЕ:</div>
+          <div id="mList"></div>
+        </div>
+        <div class="row">
+          <select id="sBrand" class="grow"></select>
+          <select id="sMat" class="grow"></select>
+          <button class="btn btn-s" onclick="openModal('mLists')">+</button>
+        </div>
+        <div class="row">
+          <input id="inCode" style="width:90px" placeholder="Код ★/A1" readonly onclick="openKbd(this)">
+          <input id="inNum" class="grow" placeholder="№ маркера">
+          <button class="btn" onclick="addMarker()">+ Сохранить</button>
+        </div>
+      </div>
+      <div class="tc" id="t1">
+        <div class="row">
+          <input id="qSearch" class="grow" placeholder="🔍 Поиск по № или бренду..." oninput="renderPal()">
+          <button class="btn btn-s" id="lowF" onclick="onlyLow=!onlyLow;this.classList.toggle('btn-on',onlyLow);renderPal()">⚠️</button>
+        </div>
+        <div class="row">
+          <select id="fBrand" class="grow" onchange="renderPal();findMatches()"></select>
+          <select id="fMat" class="grow" onchange="renderPal();findMatches()"></select>
+        </div>
+        <div id="palList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="fscreen" id="mProj">
+  <div class="row" style="margin:0">
+    <button class="btn btn-s" onclick="document.getElementById('mProj').classList.remove('open')">✕</button>
+    <select id="pSel" class="grow" onchange="curPid=+this.value;renderProj()"></select>
+    <button class="btn" onclick="addProj()">+</button>
+    <button class="btn btn-d" onclick="delProj()">🗑️</button>
+  </div>
+  <div class="row" style="margin:0">
+    <input id="pName" class="grow" placeholder="Название раскраски" oninput="updProj()">
+    <input id="pPage" style="width:96px" placeholder="Стр. / №" oninput="updProj()">
+  </div>
+  <div class="psplit">
+    <div class="pleft">
+      <label class="pshot" id="pShot">
+        <span style="font-size:28px">📱</span><span class="sub">Загрузить фото</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="setShot(event)">
+      </label>
+    </div>
+    <div class="pright">
+      <strong style="font-size:13px" id="pPalTit">Палитра (0/0)</strong>
+      <div class="ppins" id="pPins"></div>
+    </div>
+  </div>
+  <div class="pbot">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <button class="pstat" id="pStat" onclick="cycStat()">🎨 В процессе</button>
+      <button class="btn btn-s" id="pTim" style="padding:5px 10px;font-size:12px" onclick="togTim()">⏱ 0ч 0м</button>
+    </div>
+    <div class="row" style="margin:0">
+      <button class="pstep" onclick="stepProj(-10)">−10%</button>
+      <div class="pbar"><div class="pfill" id="pBar" style="width:0%"></div></div>
+      <strong id="pPct" style="font-size:12px;min-width:34px;text-align:center">0%</strong>
+      <button class="pstep" onclick="stepProj(10)">+10%</button>
+    </div>
+  </div>
+</div>
+
+<<div class="modal" id="mGuide"><div class="mbox">
+  <div class="row" style="justify-content:space-between"><strong>❓ Памятка художника</strong><button class="btn btn-s" onclick="closeModal('mGuide')">✕</button></div>
+  <div class="sub" style="line-height:1.45">
+    <p><b style="color:var(--acc)">1. Свет — залог точности</b><br>Фотографируйте выкраску и схему днем у окна. Если свет желтый — нажмите <b>⚪ Баланс Б.</b> и коснитесь чистого белого листа бумаги.</p>
+    <p><b style="color:var(--acc)">2. Оцифровка своей выкраски</b><br>Двигайте и приближайте фото двумя пальцами под центральный прицел (не задевая черный контур), впишите номер маркера и нажмите <b>+ Сохранить</b>.</p>
+    <p><b style="color:var(--acc)">3. Поиск оттенка для схемы</b><br>Наведите прицел на участок рисунка — появится Топ-5 ближайших маркеров из вашего набора. Если граница в двойном кружке незаметна, цвет совпал идеально.</p>
+    <p><b style="color:var(--acc)">4. Проекты и резервная копия</b><br>Нажмите <b>📌</b> у маркера, чтобы прикрепить его с кодом схемы к странице раскраски в <b>«📖 Проектах»</b>. Регулярно сохраняйте базу через <b>⚙️ → 💾 Скачать базу</b>.</p>
+  </div>
+</div></div>
+
+
+<div class="modal" id="mLists">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between"><strong>Бренды и материалы</strong><button class="btn btn-s" onclick="closeModal('mLists')">✕</button></div>
+    <div class="row"><input id="newB" class="grow" placeholder="Новый бренд"><button class="btn" onclick="addLst('brands','newB')">+</button></div>
+    <div id="bChips" style="margin-bottom:10px"></div>
+    <div class="row"><input id="newM" class="grow" placeholder="Новый материал"><button class="btn" onclick="addLst('mats','newM')">+</button></div>
+    <div id="mChips"></div>
+  </div>
+</div>
+
+<div class="modal" id="mEdit">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between"><strong>Редактировать</strong><button class="btn btn-s" onclick="closeModal('mEdit')">✕</button></div>
+    <input type="hidden" id="edId">
+    <div class="row"><input id="edCode" style="width:90px" placeholder="Код ★/A1" readonly onclick="openKbd(this)"><input id="edNum" class="grow" placeholder="№ маркера"></div>
+    <div class="row"><select id="edBrand" class="grow"></select><select id="edMat" class="grow"></select></div>
+    <label style="display:flex;gap:8px;margin:8px 0;font-size:13px"><input type="checkbox" id="edLow"> ⚠️ Заканчивается</label>
+    <div class="row"><button class="btn grow" onclick="saveEdit()">Сохранить</button><button class="btn btn-d" onclick="delMarker()">Удалить</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mPin">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between"><strong>📌 В палитру проекта</strong><button class="btn btn-s" onclick="closeModal('mPin')">✕</button></div>
+    <input type="hidden" id="pinMid">
+    <div class="row"><select id="pinProj" class="grow"></select></div>
+    <div class="row"><input id="pinCode" style="width:90px" placeholder="Код ★/A1" readonly onclick="openKbd(this)"><input id="pinZone" class="grow" placeholder="Зона (Небо, Глаза)"></div>
+    <button class="btn" style="width:100%" onclick="confPin()">Добавить</button>
+  </div>
+</div>
+
+<div class="modal" id="mSet">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between"><strong>⚙️ Настройки</strong><button class="btn btn-s" onclick="closeModal('mSet')">✕</button></div>
+    <div class="row"><button class="btn grow" onclick="expDB()">💾 Скачать базу</button><label class="btn btn-s grow">📂 Загрузить<input type="file" accept=".json" hidden onchange="impDB(event)"></label></div>
+    <button class="btn btn-s" id="thBtn" style="width:100%;margin-top:6px" onclick="swTheme()">🌙 Тема: Тёмная</button>
+    <button class="btn btn-s" id="langBtn" style="width:100%;margin-top:6px" onclick="swLang()">🌐 Язык: RU</button>
+  </div>
+</div>
+
+<div class="kbd" id="symKbd">
+  <div class="row" style="margin:0;justify-content:space-between">
+    <div class="row" style="margin:0"><button class="btn btn-s" onclick="setKTab(0)">★</button><button class="btn btn-s" onclick="setKTab(1)">A–Z</button><button class="btn btn-s" onclick="setKTab(2)">А–Я</button><button class="btn btn-s" onclick="setKTab(3)">123</button></div>
+    <div class="row" style="margin:0"><button class="btn btn-s" onclick="if(kT)kT.value=kT.value.slice(0,-1)">⌫</button><button class="btn" onclick="document.getElementById('symKbd').classList.remove('open')">Готово</button></div>
+  </div>
+  <div class="kgrid" id="kGrid"></div>
+</div>
+<script>
+const KSETS = new Array(
+  new Array('●','○','◉','◎','◍','◐','◑','◒','◓','◔','◕','◖','◗','⊕','⊗','⊘','⊙','⊚','⊛','⊜','⊝','◌','◯','▲','△','▴','▵','▶','▷','▸','▹','►','▻','▼','▽','▾','▿','◀','◁','◂','◃','◄','◅','◆','◇','◈','❖','◊','■','□','▪','▫','▬','▭','▮','▯','▰','▱','▣','▤','▥','▦','▧','▨','▩','⬟','⬠','⬡','⬢','⬣','⭐\uFE0E','★','☆','✦','✧','✩','✪','✫','✬','✭','✮','✯','✰','✱','✲','✳','✴','✵','✶','✷','✸','✹','✺','✻','✼','✽','✾','✿','❀','❁','❂','❃','❄\uFE0E','❅','❆','❇\uFE0E','❈','❉','❊','❋','♥','♡','❤\uFE0E','❥','❦','❧','♠','♤','♣','♧','♦','♢','☘\uFE0E','♣\uFE0E','✚','✛','✜','✝','✞','✟','✠','✡\uFE0E','✢','✣','✤','✥','✖','✕','✗','✘','✓','✔\uFE0E','⚡\uFE0E','☀\uFE0E','☼','☾','☽','☁\uFE0E','☂\uFE0E','☃\uFE0E','☄\uFE0E','★\uFE0E','☆\uFE0E','♪','♫','♬','♭','♮','♯','♛','♕','♚','♔','♜','♖','♝','♗','♞','♘','♟\uFE0E','♙','∞','↑','↓','←','→','↖','↗','↘','↙','↔','↕','⇄','⇅','⇆','⇒','⇔','⇑','⇓','#','@','&','%','§','¶','!','?','¡','¿','*','~','^','©','®','™','Ω','Δ','Φ','Ψ','Σ','Π','Θ','Λ','Ξ','Γ','α','β','γ','δ','ε','ζ','η','θ','λ','μ','π','ρ','σ','τ','φ','ψ','ω','±','÷','×','≠','≈','≡','≤','≥','∞','∝','∠','⊥','∥','∩','∪','∫','√','∆','∇','〰','⌂','⌘','⌥','⌛\uFE0E','⏳\uFE0E','⌚\uFE0E','⚓\uFE0E','⚔\uFE0E','⚖\uFE0E','⚙\uFE0E','⚗\uFE0E','⚛\uFE0E','⚜\uFE0E','⚑','⚐','✂\uFE0E','✉\uFE0E','✏\uFE0E','✒\uFE0E','☯\uFE0E','☮\uFE0E','☢\uFE0E','☣\uFE0E','⚠\uFE0E','⛔\uFE0E','⭕\uFE0E','❌\uFE0E','❓\uFE0E','❗\uFE0E','⬚','⊞','⊟','⊠','⊡'),
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split(''),
+  'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split(''),
+  '0123456789-/+.'.split('')
+);
+let kT = null;
+
+function openKbd(el) {
+  kT = el;
+  setKTab(0);
+  document.getElementById('symKbd').classList.add('open');
+}
+
+function setKTab(i) {
+  const g = document.getElementById('kGrid');
+  g.innerHTML = '';
+  KSETS.at(i).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'kkey';
+    b.textContent = c;
+    b.onclick = () => { if (kT) kT.value += c; };
+    g.appendChild(b);
+  });
+}
+
+let db = JSON.parse(localStorage.getItem('pipetka_db') || 'null') || {
+  brands: new Array('GuangNa', 'Languo', 'Posca', 'Arrtx'),
+  mats: new Array('Акриловые маркеры', 'Гелевые ручки'),
+  markers: new Array(),
+  projects: new Array()
+};
+const saveDB = () => localStorage.setItem('pipetka_db', JSON.stringify(db));
+
+const cMain = document.getElementById('cMain');
+const ctx = cMain.getContext('2d', { willReadFrequently: true });
+const wrap = document.getElementById('wrap');
+const cross = document.getElementById('cross');
+const ring = document.getElementById('ring');
+
+let orig = null, curRGB = null, wbMode = false, onlyLow = false, curPid = null, tim = null;
+let sc = 1, tx = 0, ty = 0, sDist = 0, sSc = 1, lPan = null;
+
+function setTab(i) {
+  document.querySelectorAll('.tab').forEach((t, x) => t.classList.toggle('active', x === i));
+  document.querySelectorAll('.tc').forEach((c, x) => c.classList.toggle('active', x === i));
+}
+
+function toggleStage() {
+  const s = document.getElementById('stage');
+  const h = s.classList.toggle('hidden');
+  document.getElementById('sheet').classList.toggle('full', h);
+  document.getElementById('togCam').textContent = h ? '🔽' : '🔼';
+}
+
+function openModal(id) {
+  renderLists();
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function loadImg(e) {
+  const f = e.target.files.item(0);
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    let w = img.width, h = img.height, m = 1400;
+    if (w > m || h > m) {
+      if (w > h) { h = Math.round(h * m / w); w = m; }
+      else { w = Math.round(w * m / h); h = m; }
+    }
+    cMain.width = w;
+    cMain.height = h;
+    ctx.drawImage(img, 0, 0, w, h);
+    orig = ctx.getImageData(0, 0, w, h);
+    document.getElementById('empty').style.display = 'none';
+    wrap.style.display = 'block';
+    document.getElementById('badges').style.display = 'flex';
+    cross.style.display = 'block';
+    resetZoom();
+  };
+  img.src = URL.createObjectURL(f);
+}
+document.getElementById('fIn2').onchange = document.getElementById('camIn').onchange = loadImg;
+
+function closePhoto() {
+  orig = curRGB = null;
+  wbMode = false;
+  wrap.style.display = 'none';
+  document.getElementById('badges').style.display = 'none';
+  cross.style.display = 'none';
+  document.getElementById('mBox').style.display = 'none';
+  document.getElementById('swatch').style.background = 'transparent';
+  document.getElementById('hexTxt').textContent = 'Наведите прицел';
+  document.getElementById('rgbTxt').textContent = 'Двигайте фото под крестик';
+  document.getElementById('fIn2').value = document.getElementById('camIn').value = '';
+  document.getElementById('empty').style.display = 'block';
+}
+
+function updTr() {
+  wrap.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${sc})`;
+  document.getElementById('zBtn').style.display = sc > 1.05 ? 'inline-block' : 'none';
+  sample();
+}
+
+function resetZoom() {
+  sc = 1; tx = 0; ty = 0;
+  updTr();
+}
+
+const stg = document.getElementById('stage');
+
+stg.addEventListener('touchstart', e => {
+  if (wrap.style.display === 'none') return;
+  if (e.touches.length === 2) {
+    sDist = Math.hypot(
+      e.touches.item(0).clientX - e.touches.item(1).clientX,
+      e.touches.item(0).clientY - e.touches.item(1).clientY
+    );
+    sSc = sc;
+    lPan = {
+      x: (e.touches.item(0).clientX + e.touches.item(1).clientX) / 2,
+      y: (e.touches.item(0).clientY + e.touches.item(1).clientY) / 2
+    };
+  } else if (e.touches.length === 1) {
+    if (wbMode) { tapWb(e.touches.item(0)); return; }
+    lPan = { x: e.touches.item(0).clientX, y: e.touches.item(0).clientY };
+  }
+}, { passive: false });
+
+stg.addEventListener('touchmove', e => {
+  if (wrap.style.display === 'none' || wbMode) return;
+  e.preventDefault();
+  if (e.touches.length === 2) {
+    const d = Math.hypot(
+      e.touches.item(0).clientX - e.touches.item(1).clientX,
+      e.touches.item(0).clientY - e.touches.item(1).clientY
+    );
+    sc = Math.min(10, Math.max(1, sSc * (d / sDist)));
+    const m = {
+      x: (e.touches.item(0).clientX + e.touches.item(1).clientX) / 2,
+      y: (e.touches.item(0).clientY + e.touches.item(1).clientY) / 2
+    };
+    if (lPan) { tx += m.x - lPan.x; ty += m.y - lPan.y; }
+    lPan = m;
+    updTr();
+  } else if (e.touches.length === 1 && lPan) {
+    tx += e.touches.item(0).clientX - lPan.x;
+    ty += e.touches.item(0).clientY - lPan.y;
+    lPan = { x: e.touches.item(0).clientX, y: e.touches.item(0).clientY };
+    updTr();
+  }
+}, { passive: false });
+
+stg.addEventListener('touchend', () => { lPan = null; findMatches(); });
+
+function sample() {
+  if (wrap.style.display === 'none') return;
+  const sr = stg.getBoundingClientRect(), cr = cMain.getBoundingClientRect();
+  const x = Math.floor((sr.left + sr.width / 2 - cr.left) * (cMain.width / cr.width));
+  const y = Math.floor((sr.top + sr.height / 2 - cr.top) * (cMain.height / cr.height));
+  if (x < 0 || y < 0 || x >= cMain.width || y >= cMain.height) return;
+
+  const d = ctx.getImageData(Math.max(0, x - 1), Math.max(0, y - 1), 3, 3).data;
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    r += d.at(i); g += d.at(i + 1); b += d.at(i + 2); n++;
+  }
+  r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+  curRGB = { r, g, b };
+
+  const hex = '#' + new Array(r, g, b).map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  ring.style.borderColor = hex;
+  document.getElementById('swatch').style.background = hex;
+  document.getElementById('hexTxt').textContent = hex;
+  document.getElementById('rgbTxt').textContent = `RGB: ${r}, ${g}, ${b}`;
+}
+
+function toggleWb() {
+  wbMode = !wbMode;
+  document.getElementById('wbBtn').classList.toggle('active', wbMode);
+  if (wbMode) alert('Коснитесь белого участка бумаги на фото');
+}
+
+function tapWb(pt) {
+  const r = cMain.getBoundingClientRect();
+  const x = Math.floor((pt.clientX - r.left) * (cMain.width / r.width));
+  const y = Math.floor((pt.clientY - r.top) * (cMain.height / r.height));
+  wbMode = false;
+  document.getElementById('wbBtn').classList.remove('active');
+  if (!orig || x < 0 || y < 0 || x >= cMain.width || y >= cMain.height) return;
+
+  const d = orig.data, w = cMain.width, h = cMain.height, idx = (y * w + x) * 4;
+  const wr = d.at(idx) || 1, wg = d.at(idx + 1) || 1, wb = d.at(idx + 2) || 1;
+  const avg = (wr + wg + wb) / 3, out = ctx.createImageData(w, h);
+  for (let i = 0; i < d.length; i += 4) {
+    out.data.set(new Array(
+      Math.min(255, d.at(i) * (avg / wr)),
+      Math.min(255, d.at(i + 1) * (avg / wg)),
+      Math.min(255, d.at(i + 2) * (avg / wb)),
+      255
+    ), i);
+  }
+  ctx.putImageData(out, 0, 0);
+  document.getElementById('wbRst').style.display = 'inline-block';
+  sample();
+}
+
+function resetWb() {
+  if (orig) ctx.putImageData(orig, 0, 0);
+  document.getElementById('wbRst').style.display = 'none';
+  sample();
+}
+
+function rgb2lab(r, g, b) {
+  const a = new Array(r, g, b).map(v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+  let x = (a.at(0) * 0.4124 + a.at(1) * 0.3576 + a.at(2) * 0.1805) / 0.95047;
+  let y = a.at(0) * 0.2126 + a.at(1) * 0.7152 + a.at(2) * 0.0722;
+  let z = (a.at(0) * 0.0193 + a.at(1) * 0.1192 + a.at(2) * 0.9505) / 1.08883;
+  const c = new Array(x, y, z).map(v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+  return new Array(116 * c.at(1) - 16, 500 * (c.at(0) - c.at(1)), 200 * (c.at(1) - c.at(2)));
+}
+
+function dE(l1, l2) {
+  const L1 = l1.at(0), a1 = l1.at(1), b1 = l1.at(2);
+  const L2 = l2.at(0), a2 = l2.at(1), b2 = l2.at(2);
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cb = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Math.pow(Cb, 7) / (Math.pow(Cb, 7) + Math.pow(25, 7))));
+  const a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+  const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+  const h1p = (b1 === 0 && a1p === 0) ? 0 : (Math.atan2(b1, a1p) * 180 / Math.PI + 360) % 360;
+  const h2p = (b2 === 0 && a2p === 0) ? 0 : (Math.atan2(b2, a2p) * 180 / Math.PI + 360) % 360;
+  const dLp = L2 - L1, dCp = C2p - C1p;
+  let dhp = (C1p * C2p === 0) ? 0 : (Math.abs(h2p - h1p) <= 180 ? h2p - h1p : (h2p - h1p > 180 ? h2p - h1p - 360 : h2p - h1p + 360));
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp * Math.PI / 360);
+  const Lbp = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2;
+  const hbp = (C1p * C2p === 0) ? h1p + h2p : (Math.abs(h1p - h2p) <= 180 ? (h1p + h2p) / 2 : (h1p + h2p < 360 ? (h1p + h2p + 360) / 2 : (h1p + h2p - 360) / 2));
+  const T = 1 - 0.17 * Math.cos((hbp - 30) * Math.PI / 180) + 0.24 * Math.cos(2 * hbp * Math.PI / 180) + 0.32 * Math.cos((3 * hbp + 6) * Math.PI / 180) - 0.20 * Math.cos((4 * hbp - 63) * Math.PI / 180);
+  const dTh = 30 * Math.exp(-Math.pow((hbp - 275) / 25, 2));
+  const RC = 2 * Math.sqrt(Math.pow(Cbp, 7) / (Math.pow(Cbp, 7) + Math.pow(25, 7)));
+  const SL = 1 + (0.015 * Math.pow(Lbp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbp - 50, 2));
+  const SC = 1 + 0.045 * Cbp, SH = 1 + 0.015 * Cbp * T;
+  const RT = -Math.sin(2 * dTh * Math.PI / 180) * RC;
+return Math.sqrt(Math.pow(dLp / SL, 2) + Math.pow(dCp / SC, 2) + Math.pow(dHp / SH, 2) + RT * (dCp / SC) * (dHp / SH));
+}
+function renderLists() {
+  const fill = (id, a, f) => {
+    const s = document.getElementById(id);
+    s.innerHTML = '';
+    if (f) s.appendChild(new Option(f, ''));
+    a.forEach(v => s.appendChild(new Option(v, v)));
+  };
+  fill('sBrand', db.brands, 'Без бренда');
+  fill('sMat', db.mats, 'Без материала');
+  fill('fBrand', db.brands, 'Все бренды');
+  fill('fMat', db.mats, 'Все материалы');
+  fill('edBrand', db.brands, 'Без бренда');
+  fill('edMat', db.mats, 'Без материала');
+
+  document.getElementById('bChips').innerHTML = db.brands
+    .map((b, i) => `<span class="chip">${b} <b style="color:var(--red);cursor:pointer" onclick="db.brands.splice(${i},1);saveDB();renderLists()">✕</b></span>`)
+    .join('');
+  document.getElementById('mChips').innerHTML = db.mats
+    .map((m, i) => `<span class="chip">${m} <b style="color:var(--red);cursor:pointer" onclick="db.mats.splice(${i},1);saveDB();renderLists()">✕</b></span>`)
+    .join('');
+}
+
+function addLst(k, id) {
+  const v = document.getElementById(id).value.trim();
+  if (v && !db[k].includes(v)) {
+    db[k].push(v);
+    saveDB();
+    document.getElementById(id).value = '';
+    renderLists();
+  }
+}
+
+function addMarker() {
+  if (!curRGB) return alert('Сначала наведите прицел на цвет');
+  const num = document.getElementById('inNum').value.trim() || `#${db.markers.length + 1}`;
+  const code = document.getElementById('inCode').value.trim();
+  const brand = document.getElementById('sBrand').value;
+  const mat = document.getElementById('sMat').value;
+  const hex = document.getElementById('hexTxt').textContent;
+
+  db.markers.unshift({ id: Date.now(), num, code, brand, mat, hex, ...curRGB, low: false });
+  saveDB();
+  document.getElementById('inNum').value = document.getElementById('inCode').value = '';
+  renderPal();
+  findMatches();
+}
+
+function rowHTML(m, isM, curHex, i) {
+  const ico = isM
+    ? `<div class="split"><div style="background:${curHex}"></div><div style="background:${m.hex}"></div></div>`
+    : `<div class="dot" style="background:${m.hex}"></div>`;
+  const sim = isM ? `<span class="pct">${Math.max(0, Math.min(100, Math.round(100 - m.de * 1.5)))}%</span>` : '';
+  const subTxt = new Array(m.brand, m.mat).filter(Boolean).join(' · ') || m.hex;
+
+  return `<div class="item ${isM && i === 0 ? 'best' : ''}" ${isM ? '' : `onclick="openEdit(${m.id})"`}>${ico}<div class="grow"><div>${m.code ? `<span class="code-tag">${m.code}</span>` : ''}<strong>${m.num}</strong>${m.low ? ' ⚠️' : ''}</div><div class="sub">${subTxt}</div></div>${sim}<button class="btn btn-s" style="padding:5px 8px" onclick="event.stopPropagation();openPin(${m.id},'${m.code || ''}')">📌</button></div>`;
+}
+
+function findMatches() {
+  const box = document.getElementById('mBox'), list = document.getElementById('mList');
+  if (!curRGB || !db.markers.length) {
+    box.style.display = 'none';
+    return;
+  }
+  const fb = document.getElementById('fBrand').value, fm = document.getElementById('fMat').value;
+  const pool = db.markers.filter(m => (!fb || m.brand === fb) && (!fm || m.mat === fm));
+  if (!pool.length) {
+    box.style.display = 'none';
+    return;
+  }
+  const tLab = rgb2lab(curRGB.r, curRGB.g, curRGB.b);
+  const hex = document.getElementById('hexTxt').textContent;
+  const res = pool
+    .map(m => ({ ...m, de: dE(tLab, rgb2lab(m.r, m.g, m.b)) }))
+    .sort((a, b) => a.de - b.de)
+    .slice(0, 5);
+
+  box.style.display = 'block';
+  list.innerHTML = res.map((m, i) => rowHTML(m, true, hex, i)).join('');
+}
+
+function renderPal() {
+  const q = document.getElementById('qSearch').value.toLowerCase();
+  const fb = document.getElementById('fBrand').value, fm = document.getElementById('fMat').value;
+  document.getElementById('cnt').textContent = db.markers.length;
+
+  const flt = db.markers.filter(m =>
+    (!fb || m.brand === fb) &&
+    (!fm || m.mat === fm) &&
+    (!onlyLow || m.low) &&
+    (!q || m.num.toLowerCase().includes(q) || (m.code && m.code.toLowerCase().includes(q)) || (m.brand && m.brand.toLowerCase().includes(q)))
+  );
+
+  document.getElementById('palList').innerHTML = flt.length
+    ? flt.map(m => rowHTML(m, false)).join('')
+    : '<div class="sub" style="text-align:center;padding:20px">Список пуст</div>';
+}
+
+function openEdit(id) {
+  const m = db.markers.find(x => x.id === id);
+  if (!m) return;
+  renderLists();
+  edId.value = m.id;
+  edCode.value = m.code || '';
+  edNum.value = m.num;
+  edBrand.value = m.brand || '';
+  edMat.value = m.mat || '';
+  edLow.checked = !!m.low;
+  openModal('mEdit');
+}
+
+function saveEdit() {
+  const m = db.markers.find(x => x.id === +edId.value);
+  if (!m) return;
+  m.code = edCode.value.trim();
+  m.num = edNum.value.trim() || m.num;
+  m.brand = edBrand.value;
+  m.mat = edMat.value;
+  m.low = edLow.checked;
+  saveDB();
+  closeModal('mEdit');
+  renderPal();
+  findMatches();
+}
+
+function delMarker() {
+  db.markers = db.markers.filter(x => x.id !== +edId.value);
+  saveDB();
+  closeModal('mEdit');
+  renderPal();
+  findMatches();
+}
+function ensureProj() {
+  if (!db.projects.length) {
+    db.projects.push({
+      id: Date.now(),
+      name: 'Моя первая раскраска',
+      page: '',
+      status: 'work',
+      pct: 0,
+      sec: 0,
+      thumb: '',
+      pins: new Array()
+    });
+    saveDB();
+  }
+  if (!curPid || !db.projects.find(x => x.id === curPid)) {
+    curPid = db.projects.at(0).id;
+  }
+  return db.projects.find(x => x.id === curPid);
+}
+
+function openProj() {
+  ensureProj();
+  document.getElementById('mProj').classList.add('open');
+  renderProj();
+}
+
+function addProj() {
+  const p = {
+    id: Date.now(),
+    name: `Раскраска #${db.projects.length + 1}`,
+    page: '',
+    status: 'work',
+    pct: 0,
+    sec: 0,
+    thumb: '',
+    pins: new Array()
+  };
+  db.projects.unshift(p);
+  curPid = p.id;
+  saveDB();
+  renderProj();
+}
+
+function updProj() {
+  const p = ensureProj();
+  p.name = pName.value;
+  p.page = pPage.value;
+  saveDB();
+  if (pSel.selectedOptions.length) {
+    pSel.selectedOptions.item(0).textContent = (p.name || 'Без названия') + (p.page ? ` (стр. ${p.page})` : '');
+  }
+}
+
+function delProj() {
+  if (!confirm('Удалить раскраску?')) return;
+  db.projects = db.projects.filter(x => x.id !== curPid);
+  curPid = null;
+  saveDB();
+  renderProj();
+}
+
+function stepProj(d) {
+  const p = ensureProj();
+  p.pct = Math.max(0, Math.min(100, (p.pct || 0) + d));
+  if (p.pct === 100) p.status = 'done';
+  saveDB();
+  renderProj();
+}
+
+function cycStat() {
+  const p = ensureProj();
+  const o = new Array('work', 'plan', 'done');
+  p.status = o.at((o.indexOf(p.status || 'work') + 1) % 3);
+  if (p.status === 'done') p.pct = 100;
+  saveDB();
+  renderProj();
+}
+
+function setShot(e) {
+  const f = e.target.files.item(0);
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const r = img.width / img.height;
+    c.height = Math.min(640, img.height);
+    c.width = Math.round(c.height * r);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    ensureProj().thumb = c.toDataURL('image/jpeg', 0.8);
+    saveDB();
+    renderProj();
+  };
+  img.src = URL.createObjectURL(f);
+}
+
+const fmt = s => `${Math.floor((s || 0) / 3600)}ч ${Math.floor(((s || 0) % 3600) / 60)}м`;
+
+function togTim() {
+  const p = ensureProj();
+  if (tim && tim.id === p.id) {
+    clearInterval(tim.iv);
+    tim = null;
+    saveDB();
+    renderProj();
+    return;
+  }
+  if (tim) clearInterval(tim.iv);
+  tim = {
+    id: p.id,
+    iv: setInterval(() => {
+      p.sec = (p.sec || 0) + 1;
+      saveDB();
+      pTim.textContent = '⏱ ' + fmt(p.sec);
+    }, 1000)
+  };
+  renderProj();
+}
+
+function openPin(mid, code) {
+  ensureProj();
+  pinMid.value = mid;
+  pinCode.value = code;
+  pinZone.value = '';
+  pinProj.innerHTML = db.projects
+    .map(p => `<option value="${p.id}">${p.name || 'Без названия'}</option>`)
+    .join('');
+  pinProj.value = curPid;
+  openModal('mPin');
+}
+
+function confPin() {
+  const m = db.markers.find(x => x.id === +pinMid.value);
+  const p = db.projects.find(x => x.id === +pinProj.value);
+  if (m && p) {
+    p.pins.push({
+      id: Date.now(),
+      num: m.num,
+      hex: m.hex,
+      code: pinCode.value.trim(),
+      zone: pinZone.value.trim(),
+      done: false
+    });
+    curPid = p.id;
+    saveDB();
+    closeModal('mPin');
+    renderProj();
+  }
+}
+
+function renderProj() {
+  pcnt.textContent = db.projects.length;
+  const p = ensureProj();
+  pSel.innerHTML = db.projects
+    .map(x => `<option value="${x.id}">${(x.name || 'Без названия') + (x.page ? ` (стр. ${x.page})` : '')}</option>`)
+    .join('');
+  pSel.value = p.id;
+
+  pName.value = p.name || '';
+  pPage.value = p.page || '';
+
+  const inp = pShot.querySelector('input');
+  pShot.innerHTML = p.thumb
+    ? `<img src="${p.thumb}">`
+    : '<span style="font-size:28px">📱</span><span class="sub">Загрузить фото</span>';
+  pShot.appendChild(inp);
+
+  const st = { work: '🎨 В процессе', plan: '📋 В планах', done: '✅ Готово' };
+  pStat.textContent = st[p.status || 'work'];
+
+  pTim.className = 'btn ' + (tim && tim.id === p.id ? 'btn-on' : 'btn-s');
+  pTim.textContent = '⏱ ' + fmt(p.sec);
+
+  pBar.style.width = (p.pct || 0) + '%';
+  pPct.textContent = (p.pct || 0) + '%';
+
+  pPalTit.textContent = `Палитра (${p.pins.filter(x => x.done).length}/${p.pins.length})`;
+  pPins.innerHTML = p.pins.length
+    ? p.pins.map(x => `<div class="prow ${x.done ? 'chk' : ''}" onclick="const pin=ensureProj().pins.find(k=>k.id===${x.id});pin.done=!pin.done;saveDB();renderProj()"><span style="width:14px;height:14px;border-radius:50%;background:${x.hex};flex-shrink:0"></span>${x.code ? `<span class="code-tag">${x.code}</span>` : ''}<div class="grow"><b>${x.num}</b>${x.zone ? `<div class="sub">${x.zone}</div>` : ''}</div><b style="color:var(--red);padding:2px 6px" onclick="event.stopPropagation();const pr=ensureProj();pr.pins=pr.pins.filter(k=>k.id!==${x.id});saveDB();renderProj()">✕</b></div>`).join('')
+    : '<div class="sub" style="padding:10px">Нажмите 📌 у маркера в «Подборе»</div>';
+}
+
+function expDB() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(new Array(JSON.stringify(db)), { type: 'application/json' }));
+  a.download = 'art-penal-backup.json';
+  a.click();
+}
+
+function impDB(e) {
+  const f = e.target.files.item(0);
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.markers) {
+        db = d;
+        saveDB();
+        renderLists();
+        renderPal();
+        renderProj();
+        alert('База загружена!');
+      }
+    } catch {
+      alert('Ошибка файла');
+    }
+  };
+  r.readAsText(f);
+}
+
+function swTheme() {
+  const l = document.body.classList.toggle('light');
+  localStorage.setItem('ap_theme', l ? 'light' : 'dark');
+  thBtn.textContent = l ? '☀️ Тема: Светлая' : '🌙 Тема: Тёмная';
+}
+
+if (localStorage.getItem('ap_theme') === 'light') {
+  document.body.classList.add('light');
+  thBtn.textContent = '☀️ Тема: Светлая';
+}
+const D={"🎨 Арт-Пенал":"🎨 Art-Penal","Сфотографируйте схему или выкраску":"Take a photo of a chart or swatch","📷 Камера":"📷 Camera","🖼️ Из галереи":"🖼️ Gallery","⚪ Баланс Б.":"⚪ White Bal.","🎯 Подбор":"🎯 Match","🗂️ Набор (":"🗂️ My Set (","📖 Проекты (":"📖 Projects (","Наведите прицел":"Aim the crosshair","Двигайте фото под крестик":"Pan photo under crosshair","БЛИЖАЙШИЕ В НАБОРЕ:":"CLOSEST IN SET:","+ Сохранить":"+ Save","Загрузить фото":"Upload photo","🎨 В процессе":"🎨 In progress","📋 В планах":"📋 Planned","✅ Готово":"✅ Done","❓ Памятка художника":"❓ Artist Guide","Бренды и материалы":"Brands & Materials","Редактировать":"Edit Color","⚠️ Заканчивается":"⚠️ Running low","Сохранить":"Save","Удалить":"Delete","📌 В палитру проекта":"📌 Pin to Project","Добавить":"Add","⚙️ Настройки":"⚙️ Settings","💾 Скачать базу":"💾 Export Backup","📂 Загрузить":"📂 Import Backup","Без бренда":"No brand","Без материала":"No material","Все бренды":"All brands","Все материалы":"All materials","Список пуст":"List is empty","Готово":"Done"};
+const P={"Код ★/A1":"Code ★/A1","№ маркера":"Marker #","🔍 Поиск по № или бренду...":"🔍 Search # or brand...","Название раскраски":"Coloring book title","Стр. / №":"Page / #","Новый бренд":"New brand","Новый материал":"New material","Зона (Небо, Глаза)":"Zone (Sky, Eyes)"};
+const R=Object.fromEntries(Object.entries(D).map(([k,v])=>[v,k])),RP=Object.fromEntries(Object.entries(P).map(([k,v])=>[v,k]));
+let curLang=localStorage.getItem('ap_lang')||'ru';
+function swLang(){curLang=curLang==='ru'?'en':'ru';localStorage.setItem('ap_lang',curLang);applyLang();}
+function applyLang(){
+  const m=curLang==='en'?D:R,mp=curLang==='en'?P:RP,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const t=n.nodeValue.trim();if(m[t])n.nodeValue=n.nodeValue.replace(t,m[t]);else if(curLang==='en'&&t.startsWith('Палитра ('))n.nodeValue=n.nodeValue.replace('Палитра','Palette');else if(curLang==='ru'&&t.startsWith('Palette ('))n.nodeValue=n.nodeValue.replace('Palette','Палитра');}
+  document.querySelectorAll('input').forEach(el=>{if(mp[el.placeholder])el.placeholder=mp[el.placeholder];});
+  if(window.langBtn)langBtn.textContent=curLang==='ru'?'🌐 Язык: RU':'🌐 Language: EN';
+  if(window.thBtn){const l=document.body.classList.contains('light');thBtn.textContent=curLang==='ru'?(l?'☀️ Тема: Светлая':'🌙 Тема: Тёмная'):(l?'☀️ Theme: Light':'🌙 Theme: Dark');}
+}
+if(curLang==='en')applyLang();
+
+D["Нажмите 📌 у маркера в «Подборе»"] = "Tap 📌 next to a marker on Match tab";
+R["Tap 📌 next to a marker on Match tab"] = "Нажмите 📌 у маркера в «Подборе»";
+
+D["Нажмите 📌 у маркера в «Подборе»"] = "Tap 📌 next to a marker on Match tab";
+R["Tap 📌 next to a marker on Match tab"] = "Нажмите 📌 у маркера в «Подборе»";
+
+if (typeof pTim !== 'undefined') {
+  pTim.style.cssText = 'padding:8px 16px;font-size:16px;font-weight:800;border-radius:12px;letter-spacing:.3px';
+}
+
+const G_RU_HTML = `
+  <p><b style="color:var(--acc)">1. Свет — залог точности</b><br>Фотографируйте выкраску и схему днем у окна. Если свет желтый — нажмите <b>⚪ Баланс Б.</b> и коснитесь чистого белого листа бумаги.</p>
+  <p><b style="color:var(--acc)">2. Оцифровка своей выкраски</b><br>Двигайте и приближайте фото двумя пальцами под центральный прицел (не задевая черный контур), впишите номер маркера и нажмите <b>+ Сохранить</b>.</p>
+  <p><b style="color:var(--acc)">3. Поиск оттенка для схемы</b><br>Наведите прицел на участок рисунка — появится Топ-5 ближайших маркеров из вашего набора. Если граница в двойном кружке незаметна, цвет совпал идеально.</p>
+  <p><b style="color:var(--acc)">4. Проекты и резервная копия</b><br>Нажмите <b>📌</b> у маркера, чтобы прикрепить его с кодом схемы к странице раскраски в <b>«📖 Проектах»</b>. Регулярно сохраняйте базу через <b>⚙️ → 💾 Скачать базу</b>.</p>
+`;
+
+const G_EN_HTML = `
+  <p><b style="color:var(--acc)">1. Good light = accurate match</b><br>Take photos of your swatch sheet and chart in daylight near a window. If light is yellow — tap <b>⚪ White Bal.</b> and tap a clean white spot on the paper.</p>
+  <p><b style="color:var(--acc)">2. Digitize your swatch sheet</b><br>Pan and zoom the photo with two fingers under the center crosshair (avoiding black outlines), enter the marker number, and tap <b>+ Save</b>.</p>
+  <p><b style="color:var(--acc)">3. Find the right shade</b><br>Aim the crosshair at a spot on the drawing — Top-5 closest markers from your set will appear. If the border in the split circle disappears, it is a perfect match.</p>
+  <p><b style="color:var(--acc)">4. Projects & backup</b><br>Tap <b>📌</b> next to a marker to pin it with its chart symbol to a coloring page in <b>“📖 Projects”</b>. Back up your database regularly via <b>⚙️ → 💾 Export Backup</b>.</p>
+`;
+
+const _oldApplyLang = applyLang;
+applyLang = function() {
+  _oldApplyLang();
+  const gBox = document.querySelector('#mGuide .sub');
+  if (gBox) gBox.innerHTML = curLang === 'en' ? G_EN_HTML : G_RU_HTML;
+  if (typeof pTim !== 'undefined' && curLang === 'en') {
+    pTim.textContent = pTim.textContent.replace('ч', 'h').replace('м', 'm');
+  }
+};
+
+const _oldRenderProj = renderProj;
+renderProj = function() {
+  _oldRenderProj();
+  applyLang();
+};
+
+renderLists();
+renderPal();
+renderProj();
+
+(function addProjExportBtn() {
+  const topRow = document.querySelector('#mProj .row');
+  if (!topRow || document.getElementById('expProjBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'expProjBtn';
+  btn.className = 'btn btn-s';
+  btn.textContent = '💾';
+  btn.onclick = exportProjCard;
+  topRow.insertBefore(btn, topRow.lastElementChild);
+})();
+
+function rRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function showImgPreview(dataUrl, fileName) {
+  const en = typeof curLang !== 'undefined' && curLang === 'en';
+  let m = document.getElementById('mCardPrev');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'mCardPrev';
+    m.className = 'modal';
+    m.innerHTML = `
+      <div class="mbox" style="text-align:center">
+        <div class="row" style="justify-content:space-between">
+          <strong id="prevCardTit"></strong>
+          <button class="btn btn-s" onclick="document.getElementById('mCardPrev').classList.remove('open')">✕</button>
+        </div>
+        <div id="prevCardSub" class="sub" style="margin-bottom:8px"></div>
+        <img id="prevCardImg" style="width:100%;border-radius:14px;border:1px solid var(--brd);margin-bottom:10px">
+        <a id="prevCardDl" class="btn" style="width:100%;text-decoration:none"></a>
+      </div>`;
+    document.body.appendChild(m);
+  }
+  document.getElementById('prevCardTit').textContent = en ? '🖼️ Project Card' : '🖼️ Карточка проекта';
+  document.getElementById('prevCardSub').textContent = en ? 'Long press image → Save' : 'Зажмите картинку пальцем → «Сохранить»';
+  document.getElementById('prevCardImg').src = dataUrl;
+  const a = document.getElementById('prevCardDl');
+  a.textContent = en ? '⬇️ Download file' : '⬇️ Скачать файл';
+  a.href = dataUrl;
+  a.download = fileName;
+  m.classList.add('open');
+}
+
+async function exportProjCard() {
+  const p = ensureProj();
+  const en = typeof curLang !== 'undefined' && curLang === 'en';
+  const isLight = document.body.classList.contains('light');
+  const bg = isLight ? '#f2f2f7' : '#121214';
+  const card = isLight ? '#ffffff' : '#1c1c1e';
+  const txt = isLight ? '#000000' : '#ffffff';
+  const mut = '#8e8e93';
+
+  const rowH = 62;
+  const listH = Math.max(640, p.pins.length * rowH + 60);
+  const W = 900;
+  const H = listH + 160;
+
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  g.fillStyle = txt;
+  g.font = 'bold 32px sans-serif';
+  const defName = en ? 'Coloring Book' : 'Раскраска';
+  const pageLbl = en ? 'p.' : 'стр.';
+  const title = (p.name || defName) + (p.page ? ` · ${pageLbl} ${p.page}` : '');
+  g.fillText(title, 40, 62);
+
+  g.fillStyle = mut;
+  g.font = '22px sans-serif';
+  const timeTxt = en ? fmt(p.sec).replace('ч', 'h').replace('м', 'm') : fmt(p.sec);
+  g.fillText(`${en ? 'Progress' : 'Прогресс'}: ${p.pct || 0}%  •  ⏱ ${timeTxt}`, 40, 98);
+
+  const imgX = 40, imgY = 125, imgW = 350, imgH = 640;
+  g.save();
+  rRect(g, imgX, imgY, imgW, imgH, 24);
+  g.fillStyle = card;
+  g.fill();
+  g.clip();
+
+  if (p.thumb) {
+    const img = await new Promise(res => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = p.thumb;
+    });
+    if (img) {
+      const sc = Math.max(imgW / img.width, imgH / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      g.drawImage(img, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
+    }
+  } else {
+    g.fillStyle = mut;
+    g.font = '24px sans-serif';
+    g.textAlign = 'center';
+    g.fillText(en ? 'No image' : 'Нет фото', imgX + imgW / 2, imgY + imgH / 2);
+    g.textAlign = 'left';
+  }
+  g.restore();
+
+  const listX = 420, listY = 125, listW = 440;
+  rRect(g, listX, listY, listW, listH, 24);
+  g.fillStyle = card;
+  g.fill();
+
+  g.fillStyle = txt;
+  g.font = 'bold 24px sans-serif';
+  g.fillText(`${en ? 'Palette' : 'Палитра'} (${p.pins.length})`, listX + 24, listY + 42);
+
+  p.pins.forEach((pin, i) => {
+    const y = listY + 75 + i * rowH;
+    g.beginPath();
+    g.arc(listX + 42, y + 16, 16, 0, Math.PI * 2);
+    g.fillStyle = pin.hex || '#888';
+    g.fill();
+    g.strokeStyle = 'rgba(128,128,128,0.4)';
+    g.lineWidth = 2;
+    g.stroke();
+
+    let cx = listX + 74;
+    if (pin.code) {
+      g.font = 'bold 20px sans-serif';
+      const cw = g.measureText(pin.code).width + 18;
+      rRect(g, cx, y, cw, 32, 8);
+      g.fillStyle = '#ffd60a';
+      g.fill();
+      g.fillStyle = '#000000';
+      g.fillText(pin.code, cx + 9, y + 23);
+      cx += cw + 12;
+    }
+
+    g.fillStyle = txt;
+    g.font = 'bold 22px sans-serif';
+    g.fillText(pin.num, cx, y + 23);
+
+    if (pin.zone) {
+      g.fillStyle = mut;
+      g.font = '18px sans-serif';
+      g.fillText(pin.zone, cx, y + 46);
+    }
+  });
+
+    const safeName = ((p.name || 'art-penal').replace(/[\\/:*?"<>|]/g, '').trim() || 'art-penal') + '.png';
+  c.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, 'image/png');
+}
+
+delProj = function() {
+  const msg = (typeof curLang !== 'undefined' && curLang === 'en') ? 'Delete coloring book?' : 'Удалить раскраску?';
+  if (!confirm(msg)) return;
+  db.projects = db.projects.filter(x => x.id !== curPid);
+  curPid = null;
+  saveDB();
+  renderProj();
+};
+const _oldRenderLists = renderLists;
+renderLists = function() {
+  _oldRenderLists();
+  if (typeof applyLang === 'function') applyLang();
+};
+D["Без названия"] = "Untitled";
+R["Untitled"] = "Без названия";
+D["Моя первая раскраска"] = "My first coloring book";
+R["My first coloring book"] = "Моя первая раскраска";
+
+const _oldRenderProj2 = renderProj;
+renderProj = function() {
+  _oldRenderProj2();
+  const en = typeof curLang !== 'undefined' && curLang === 'en';
+  if (typeof pSel !== 'undefined') {
+    Array.from(pSel.options).forEach(o => {
+      if (en) {
+        o.textContent = o.textContent
+          .replace('Без названия', 'Untitled')
+          .replace('Моя первая раскраска', 'My first coloring book')
+          .replace('Раскраска #', 'Coloring book #')
+          .replace('(стр. ', '(p. ');
+      } else {
+        o.textContent = o.textContent
+          .replace('Untitled', 'Без названия')
+          .replace('My first coloring book', 'Моя первая раскраска')
+          .replace('Coloring book #', 'Раскраска #')
+          .replace('(p. ', '(стр. ');
+      }
+    });
+  }
+  if (typeof pName !== 'undefined') {
+    if (en) {
+      if (pName.value === 'Моя первая раскраска') pName.value = 'My first coloring book';
+      else if (pName.value.startsWith('Раскраска #')) pName.value = pName.value.replace('Раскраска #', 'Coloring book #');
+    } else {
+      if (pName.value === 'My first coloring book') pName.value = 'Моя первая раскраска';
+      else if (pName.value.startsWith('Coloring book #')) pName.value = pName.value.replace('Coloring book #', 'Раскраска #');
+    }
+  }
+};
+
+</script>
+</body>
+</html>
