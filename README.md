@@ -30,26 +30,26 @@ Smart color picker and marker organizer for paint-by-numbers & coloring books (H
 3. Либо откройте веб-версию прямо в браузере через GitHub Pages (на iPhone можно добавить ярлык на экран «Домой» через Поделиться → На экран «Домой»).
 
 
-***🇬🇧 Overview (English)
+* 🇬🇧 Overview (English)
 
 Art-Penal is an offline-first color matching assistant and marker organizer designed for color-by-numbers enthusiasts (Hachette, Disney, and custom charts). Digitize your personal marker sets (GuangNa, Languo, Posca, Arrtx, etc.) and find the closest matching shades from a photo in seconds.
 
-***✨ Features
+* ✨ Features
 
-***• 🎯 Accurate Color Matching (CIEDE2000): Aim the crosshair at any spot on your chart to get the Top-5 closest markers from your collection with match percentages and a split-circle visual comparison.
-***• ⚪ One-Tap White Balance: Neutralizes warm or cool indoor lighting by tapping a clean white area of the paper.
-***• ⌨️ Hachette Symbol Keyboard: Built-in custom keyboard with 250+ chart symbols (shapes, stars, snowflakes, arrows, Greek letters, Yin-Yang, Latin, Cyrillic, and numbers).
-***• 🗂️ Personal Swatch Catalog: Filter and search your markers by number, chart symbol, brand, or medium, and flag running-low markers (⚠️).
-***• 📖 Full-Screen Project Tracker:
+* 🎯 Accurate Color Matching (CIEDE2000): Aim the crosshair at any spot on your chart to get the Top-5 closest markers from your collection with match percentages and a split-circle visual comparison.
+* ⚪ One-Tap White Balance: Neutralizes warm or cool indoor lighting by tapping a clean white area of the paper.
+* ⌨️ Hachette Symbol Keyboard: Built-in custom keyboard with 250+ chart symbols (shapes, stars, snowflakes, arrows, Greek letters, Yin-Yang, Latin, Cyrillic, and numbers).
+* 🗂️ Personal Swatch Catalog: Filter and search your markers by number, chart symbol, brand, or medium, and flag running-low markers (⚠️).
+* 📖 Full-Screen Project Tracker:
 	• Track coloring books, page numbers, status, and completion progress.
 	• Attach a vertical page preview screenshot.
 	• Pin matched markers to specific pages with zone notes.
 	• Built-in session timer.
-	***• 💾 Export Project Card: Save a ready-to-share PNG card combining your page preview and pinned color palette with a single tap.
-***• 🌓 Light & Dark Themes + Bilingual UI (RU / EN): Instant theme and language switching across the entire app, guide, and exported cards.
-***• 📦 100% Offline & Private: No internet required. All data is stored locally on your device with one-click .json backup and restore.
+* 💾 Export Project Card: Save a ready-to-share PNG card combining your page preview and pinned color palette with a single tap.
+* 🌓 Light & Dark Themes + Bilingual UI (RU / EN): Instant theme and language switching across the entire app, guide, and exported cards.
+* 📦 100% Offline & Private: No internet required. All data is stored locally on your device with one-click .json backup and restore.
 
-***📥 Installation (Android & Web)
+* 📥 Installation (Android & Web)
 
 1. Download the latest .apk file from the Releases page.
 2. Or use the web app directly via GitHub Pages (on iOS, use Share → Add to Home Screen in Safari for a native app experience).
