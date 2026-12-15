@@ -1,5 +1,5 @@
 
-* **🎨 Арт-Пенал / Art-Penal
+* * *🎨 Арт-Пенал / Art-Penal
 
 Умная пипетка оттенков и органайзер маркеров для раскрасок по номерам (Hachette / Ашет, Disney и др.)
 Smart color picker and marker organizer for paint-by-numbers & coloring books (Hachette, Disney, etc.)
